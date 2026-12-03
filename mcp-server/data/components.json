@@ -1,0 +1,607 @@
+{
+  "package": "dev.questui",
+  "generatedAt": "2026-12-03T08:14:47.909Z",
+  "count": 60,
+  "items": [
+    {
+      "name": "QuestColorPickerMode",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "pickers",
+      "file": "quest-ui/src/main/java/dev/questui/QuestColorPicker.kt",
+      "line": 38,
+      "summary": "enum in QuestColorPicker.kt",
+      "signature": "enum class QuestColorPickerMode { GRID, SPECTRUM, SLIDES }"
+    },
+    {
+      "name": "QuestColorPickerLabels",
+      "kind": "data_class",
+      "package": "dev.questui",
+      "category": "pickers",
+      "file": "quest-ui/src/main/java/dev/questui/QuestColorPicker.kt",
+      "line": 40,
+      "summary": "data_class in QuestColorPicker.kt",
+      "signature": "data class QuestColorPickerLabels(\n    val title: String = \"Color\", val grid: String = \"Grid\", val spectrum: String = \"Spectrum\",\n    val slides: String = \"Slides\", val opacity: String = \"Opacity\", val red: String = \"Red\",\n    val green: String = \"Green\", val blue: String = \"Blue\", val hex: String = \"RGB Hex Color #\",\n    val close: String = \"Close\", val add: String = \"Add color\",\n)"
+    },
+    {
+      "name": "QuestColorPicker",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "pickers",
+      "file": "quest-ui/src/main/java/dev/questui/QuestColorPicker.kt",
+      "line": 52,
+      "summary": "Three-mode color picker supporting GRID, SPECTRUM, and SLIDES.",
+      "signature": "@Composable\nfun QuestColorPicker(\n    color: Color,\n    onColorChange: (Color) -> Unit,\n    onClose: () -> Unit,\n    modifier: Modifier = Modifier,\n    initialMode: QuestColorPickerMode = QuestColorPickerMode.GRID,\n    labels: QuestColorPickerLabels = QuestColorPickerLabels(),\n)"
+    },
+    {
+      "name": "QuestControlPreview",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 50,
+      "summary": "enum in QuestControls.kt",
+      "signature": "enum class QuestControlPreview { Idle, Hover, Pressed, Disabled }"
+    },
+    {
+      "name": "QuestToggle",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 53,
+      "summary": "visionOS-style toggle switch.",
+      "signature": "@Composable\nfun QuestToggle(\n    checked: Boolean,\n    onCheckedChange: (Boolean) -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n    preview: QuestControlPreview = QuestControlPreview.Idle,\n)"
+    },
+    {
+      "name": "QuestSliderSize",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 85,
+      "summary": "enum in QuestControls.kt",
+      "signature": "enum class QuestSliderSize(val height: Dp) { Mini(12.dp), Small(16.dp), Regular(28.dp), Large(44.dp) }"
+    },
+    {
+      "name": "QuestSlider",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 89,
+      "summary": "Spatial slider supporting Mini, Small, Regular, and Large sizes.",
+      "signature": "@Composable\nfun QuestSlider(\n    value: Float,\n    onValueChange: (Float) -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,\n    steps: Int = 0,\n    onValueChangeFinished: (() -> Unit)? = null,\n    size: QuestSliderSize = QuestSliderSize.Regular,\n    minimum: (@Composable () -> Unit)? = null,\n    maximum: (@Composable () -> Unit)? = null,\n    glyph: (@Composable () -> Unit)? = null,\n    preview: QuestControlPreview = QuestControlPreview.Idle,\n    colorTrack: Color? = null,\n)"
+    },
+    {
+      "name": "QuestSelectionItem",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 186,
+      "summary": "Selectable chip/option item.",
+      "signature": "@Composable\nfun QuestSelectionItem(\n    selected: Boolean,\n    label: String?,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n    role: Role = Role.Tab,\n    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },\n    previewHover: Boolean = false,\n    content: @Composable BoxScope.(active: Boolean) -> Unit,\n)"
+    },
+    {
+      "name": "QuestSegmentedControl",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 215,
+      "summary": "Multi-option segmented control.",
+      "signature": "@Composable\nfun QuestSegmentedControl(\n    labels: List<String>,\n    selected: Int,\n    onSelect: (Int) -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n    previewHoverIndex: Int? = null,\n)"
+    },
+    {
+      "name": "QuestTabBar",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 299,
+      "summary": "Floating spatial tab bar.",
+      "signature": "@Composable\nfun QuestTabBar(\n    expanded: Boolean,\n    modifier: Modifier = Modifier,\n    color: Color = Color(0x40959595),\n    width: Dp = if (expanded) 137.dp else 68.dp,\n    content: @Composable ColumnScope.() -> Unit,\n)"
+    },
+    {
+      "name": "QuestOrnamentToolbar",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestControls.kt",
+      "line": 312,
+      "summary": "visionOS-style ornament toolbar.",
+      "signature": "@Composable\nfun QuestOrnamentToolbar(\n    modifier: Modifier = Modifier,\n    color: Color = Color(0x40959595),\n    arrangement: Arrangement.Horizontal = Arrangement.Center,\n    horizontalPadding: Dp = 10.dp,\n    content: @Composable RowScope.() -> Unit,\n)"
+    },
+    {
+      "name": "QuestImeMicrophonePermissionActivity",
+      "kind": "class",
+      "package": "dev.questui",
+      "category": "ime",
+      "file": "quest-ui/src/main/java/dev/questui/QuestImeDictation.kt",
+      "line": 38,
+      "summary": "Helper Activity for requesting microphone permission for IME voice dictation.",
+      "signature": "class QuestImeMicrophonePermissionActivity : ComponentActivity()"
+    },
+    {
+      "name": "QuestImeLicensesButton",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "ime",
+      "file": "quest-ui/src/main/java/dev/questui/QuestImeLicenses.kt",
+      "line": 24,
+      "summary": "Button opening the built-in open-source licenses viewer for Quest UI Keyboard.",
+      "signature": "@Composable\nfun QuestImeLicensesButton(chinese: Boolean, modifier: Modifier = Modifier)"
+    },
+    {
+      "name": "QuestProgressBar",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "indicators",
+      "file": "quest-ui/src/main/java/dev/questui/QuestIndicators.kt",
+      "line": 28,
+      "summary": "Determinate linear progress bar.",
+      "signature": "@Composable\nfun QuestProgressBar(progress: Float, modifier: Modifier = Modifier, lightBackground: Boolean = false)"
+    },
+    {
+      "name": "QuestActivityIndicator",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "indicators",
+      "file": "quest-ui/src/main/java/dev/questui/QuestIndicators.kt",
+      "line": 45,
+      "summary": "Circular loading spinner.",
+      "signature": "@Composable\nfun QuestActivityIndicator(size: Dp, animated: Boolean = false, modifier: Modifier = Modifier)"
+    },
+    {
+      "name": "QuestScrollIndicator",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "indicators",
+      "file": "quest-ui/src/main/java/dev/questui/QuestIndicators.kt",
+      "line": 66,
+      "summary": "Custom spatial scroll position indicator.",
+      "signature": "@Composable\nfun QuestScrollIndicator(state: ScrollState, label: String, modifier: Modifier = Modifier)"
+    },
+    {
+      "name": "QuestInputMethodService",
+      "kind": "class",
+      "package": "dev.questui",
+      "category": "ime",
+      "file": "quest-ui/src/main/java/dev/questui/QuestInputMethodService.kt",
+      "line": 47,
+      "summary": "Base Android InputMethodService providing Quest UI Keyboard (English + optional Rime Chinese & ASR).",
+      "signature": "open class QuestInputMethodService : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner"
+    },
+    {
+      "name": "QuestKeyboardLabels",
+      "kind": "data_class",
+      "package": "dev.questui",
+      "category": "ime",
+      "file": "quest-ui/src/main/java/dev/questui/QuestKeyboard.kt",
+      "line": 79,
+      "summary": "data_class in QuestKeyboard.kt",
+      "signature": "data class QuestKeyboardLabels(\n    val input: String = \"Keyboard input\",\n    val space: String = \"space\",\n    val enter: String = \"return\",\n    val shift: String = \"Shift\",\n    val delete: String = \"Delete\",\n    val emoji: String = \"Emoji\",\n    val numbers: String = \"Numbers and symbols\",\n    val letters: String = \"Letters\",\n    val dictation: String = \"Dictation\",\n)"
+    },
+    {
+      "name": "QuestKeyboard",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "ime",
+      "file": "quest-ui/src/main/java/dev/questui/QuestKeyboard.kt",
+      "line": 135,
+      "summary": "Reusable in-Compose spatial keyboard.",
+      "signature": "@Composable\nfun QuestKeyboard(\n    value: TextFieldValue,\n    onValueChange: (TextFieldValue) -> Unit,\n    suggestions: List<String>,\n    modifier: Modifier = Modifier,\n    labels: QuestKeyboardLabels = QuestKeyboardLabels(),\n    onDictation: (() -> Unit)? = null,\n    onReturn: (() -> Unit)? = null,\n    onInsert: ((String) -> Unit)? = null,\n    onPaste: ((String) -> Unit)? = null,\n    onDelete: (() -> Unit)? = null,\n    onSuggestion: ((String) -> Unit)? = null,\n    onClose: (() -> Unit)? = null,\n)"
+    },
+    {
+      "name": "QuestSeparator",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 54,
+      "summary": "Subtle horizontal divider line.",
+      "signature": "@Composable\nfun QuestSeparator(\n    modifier: Modifier = Modifier,\n    visible: Boolean = true,\n)"
+    },
+    {
+      "name": "QuestSectionHeader",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 71,
+      "summary": "Section header label above grouped rows or controls.",
+      "signature": "@Composable\nfun QuestSectionHeader(\n    title: String,\n    modifier: Modifier = Modifier,\n    eyebrow: String? = null,\n    subtitle: String? = null,\n    onActionClick: (() -> Unit)? = null,\n    actionDescription: String? = null,\n)"
+    },
+    {
+      "name": "QuestPaginationDotKind",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 146,
+      "summary": "enum in QuestMoreControls.kt",
+      "signature": "enum class QuestPaginationDotKind { Selected, Default, Medium, Small }"
+    },
+    {
+      "name": "QuestPaginationDot",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 149,
+      "summary": "Individual pagination indicator dot.",
+      "signature": "@Composable\nfun QuestPaginationDot(\n    kind: QuestPaginationDotKind,\n    modifier: Modifier = Modifier,\n    progress: Float = 0.5f,\n    onClick: (() -> Unit)? = null,\n    contentDescription: String? = null,\n)"
+    },
+    {
+      "name": "QuestPageControl",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 213,
+      "summary": "Pagination dot strip.",
+      "signature": "@Composable\nfun QuestPageControl(\n    pageCount: Int,\n    currentPage: Int,\n    onPageSelect: (Int) -> Unit,\n    modifier: Modifier = Modifier,\n    progress: Float = 0.5f,\n)"
+    },
+    {
+      "name": "QuestDropdownSize",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 250,
+      "summary": "enum in QuestMoreControls.kt",
+      "signature": "enum class QuestDropdownSize("
+    },
+    {
+      "name": "QuestButtonPreview",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 285,
+      "summary": "enum in QuestMoreControls.kt",
+      "signature": "enum class QuestButtonPreview {\n    IdleNoBackground,\n    Idle,\n    Hover,\n    Selected,\n    Disabled,\n    Tooltip,\n}"
+    },
+    {
+      "name": "QuestDropdownButton",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 295,
+      "summary": "Dropdown trigger button with chevron.",
+      "signature": "@Composable\nfun QuestDropdownButton(\n    label: String,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    size: QuestDropdownSize = QuestDropdownSize.Regular,\n    selected: Boolean = false,\n    enabled: Boolean = true,\n    preview: QuestButtonPreview = QuestButtonPreview.IdleNoBackground,\n)"
+    },
+    {
+      "name": "QuestCheckbox",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 399,
+      "summary": "Checkbox control.",
+      "signature": "@Composable\nfun QuestCheckbox(\n    checked: Boolean,\n    onCheckedChange: (Boolean) -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n    preview: QuestControlPreview = QuestControlPreview.Idle,\n)"
+    },
+    {
+      "name": "QuestTooltip",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 486,
+      "summary": "Hover/focus tooltip bubble.",
+      "signature": "@Composable\nfun QuestTooltip(\n    text: String,\n    modifier: Modifier = Modifier,\n)"
+    },
+    {
+      "name": "QuestSymbolButtonSize",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 516,
+      "summary": "enum in QuestMoreControls.kt",
+      "signature": "enum class QuestSymbolButtonSize(val size: Dp, val glyphSize: Dp) {\n    Mini(28.dp, 12.dp),\n    Small(32.dp, 14.dp),\n    Regular(44.dp, 18.dp),\n    Large(52.dp, 23.dp),\n    ExtraLarge(64.dp, 28.dp),\n}"
+    },
+    {
+      "name": "QuestSymbolButton",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 525,
+      "summary": "Circular icon-only spatial button.",
+      "signature": "@Composable\nfun QuestSymbolButton(\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    size: QuestSymbolButtonSize = QuestSymbolButtonSize.Regular,\n    selected: Boolean = false,\n    enabled: Boolean = true,\n    showBackground: Boolean = true,\n    tooltip: String? = null,\n    contentDescription: String? = null,\n    preview: QuestButtonPreview = if (showBackground) QuestButtonPreview.Idle else QuestButtonPreview.IdleNoBackground,\n    icon: @Composable (tint: Color) -> Unit,\n)"
+    },
+    {
+      "name": "QuestButtonSize",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 616,
+      "summary": "enum in QuestMoreControls.kt",
+      "signature": "enum class QuestButtonSize("
+    },
+    {
+      "name": "QuestButtonShape",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 629,
+      "summary": "enum in QuestMoreControls.kt",
+      "signature": "enum class QuestButtonShape { Pill, RoundedRect }"
+    },
+    {
+      "name": "QuestButton",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 632,
+      "summary": "Primary/secondary spatial action button (Pill or RoundedRect).",
+      "signature": "@Composable\nfun QuestButton(\n    label: String,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    size: QuestButtonSize = QuestButtonSize.Regular,\n    buttonShape: QuestButtonShape = QuestButtonShape.Pill,\n    selected: Boolean = false,\n    enabled: Boolean = true,\n    showBackground: Boolean = true,\n    preview: QuestButtonPreview = if (showBackground) QuestButtonPreview.Idle else QuestButtonPreview.IdleNoBackground,\n    leadingIcon: (@Composable (tint: Color) -> Unit)? = null,\n)"
+    },
+    {
+      "name": "QuestLinkButton",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "controls",
+      "file": "quest-ui/src/main/java/dev/questui/QuestMoreControls.kt",
+      "line": 729,
+      "summary": "Inline text link button.",
+      "signature": "@Composable\nfun QuestLinkButton(\n    label: String,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n    preview: QuestControlPreview = QuestControlPreview.Idle,\n)"
+    },
+    {
+      "name": "QuestDatePicker",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "pickers",
+      "file": "quest-ui/src/main/java/dev/questui/QuestPickers.kt",
+      "line": 38,
+      "summary": "Spatial date picker.",
+      "signature": "@Composable\nfun QuestDatePicker(\n    date: LocalDate,\n    onDateChange: (LocalDate) -> Unit,\n    modifier: Modifier = Modifier,\n    locale: Locale = Locale.getDefault(),\n    previousMonthLabel: String = \"Previous month\",\n    nextMonthLabel: String = \"Next month\",\n)"
+    },
+    {
+      "name": "QuestTimePicker",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "pickers",
+      "file": "quest-ui/src/main/java/dev/questui/QuestPickers.kt",
+      "line": 108,
+      "summary": "Spatial time picker.",
+      "signature": "@Composable\nfun QuestTimePicker(\n    hour: Int,\n    minute: Int,\n    onTimeChange: (Int, Int) -> Unit,\n    modifier: Modifier = Modifier,\n    labels: List<String> = listOf(\"Hour\", \"Minute\", \"Period\"),\n    periods: List<String> = listOf(\"AM\", \"PM\"),\n)"
+    },
+    {
+      "name": "QuestTextFieldShape",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "inputs",
+      "file": "quest-ui/src/main/java/dev/questui/QuestTextField.kt",
+      "line": 35,
+      "summary": "enum in QuestTextField.kt",
+      "signature": "enum class QuestTextFieldShape { Rounded, Pill }"
+    },
+    {
+      "name": "QuestTextField",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "inputs",
+      "file": "quest-ui/src/main/java/dev/questui/QuestTextField.kt",
+      "line": 38,
+      "summary": "Single/multi-line spatial text input field (Rounded or Pill).",
+      "signature": "@Composable\nfun QuestTextField(\n    value: String,\n    onValueChange: (String) -> Unit,\n    label: String,\n    modifier: Modifier = Modifier,\n    placeholder: String = label,\n    shape: QuestTextFieldShape = QuestTextFieldShape.Rounded,\n    enabled: Boolean = true,\n    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,\n    keyboardActions: KeyboardActions = KeyboardActions.Default,\n    leading: (@Composable () -> Unit)? = null,\n    trailing: (@Composable () -> Unit)? = null,\n    textAlign: TextAlign = TextAlign.Start,\n    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,\n    previewHover: Boolean = false,\n    visualTransformation: VisualTransformation = VisualTransformation.None,\n    trailingPadding: androidx.compose.ui.unit.Dp = horizontalPadding,\n    previewDictation: Boolean = false,\n)"
+    },
+    {
+      "name": "QuestVerificationCodeField",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "inputs",
+      "file": "quest-ui/src/main/java/dev/questui/QuestTextField.kt",
+      "line": 104,
+      "summary": "Segmented verification/PIN code input field.",
+      "signature": "@Composable\nfun QuestVerificationCodeField(\n    value: String,\n    label: String,\n    modifier: Modifier = Modifier,\n    textColor: Color = Color.White,\n    onChange: (String) -> Unit,\n)"
+    },
+    {
+      "name": "QuestTheme",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 45,
+      "summary": "Root Material 3 + Quest visionOS color/typography theme wrapper.",
+      "signature": "@Composable\nfun QuestTheme(content: @Composable () -> Unit)"
+    },
+    {
+      "name": "configureQuestGlass",
+      "kind": "extension_fun",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 65,
+      "summary": "Configures a ComponentActivity window for translucent Horizon OS glass composition and cross-window blur.",
+      "signature": "fun ComponentActivity.configureQuestGlass(blurRadiusPx: Int = 80)"
+    },
+    {
+      "name": "QuestPanel",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 83,
+      "summary": "Standard translucent panel container for grouped content.",
+      "signature": "@Composable\nfun QuestPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit)"
+    },
+    {
+      "name": "QuestToolbar",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 101,
+      "summary": "Bottom/top glass toolbar container.",
+      "signature": "@Composable\nfun QuestToolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit)"
+    },
+    {
+      "name": "QuestToolbarWithColor",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 106,
+      "summary": "Glass toolbar container with custom tint color.",
+      "signature": "@Composable\nfun QuestToolbarWithColor(\n    containerColor: Color,\n    modifier: Modifier = Modifier,\n    content: @Composable RowScope.() -> Unit,\n)"
+    },
+    {
+      "name": "QuestTableRow",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 125,
+      "summary": "Interactive row inside a QuestPanel or QuestInsetTable.",
+      "signature": "@Composable\nfun QuestTableRow(\n    label: String,\n    modifier: Modifier = Modifier,\n    onClick: (() -> Unit)? = null,\n    trailing: @Composable (() -> Unit)? = null,\n)"
+    },
+    {
+      "name": "QuestSidebar",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 142,
+      "summary": "Left-side spatial navigation sidebar container.",
+      "signature": "@Composable\nfun QuestSidebar(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit)"
+    },
+    {
+      "name": "QuestSidebarItem",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 151,
+      "summary": "Selectable row item inside QuestSidebar.",
+      "signature": "@Composable\nfun QuestSidebarItem(\n    label: String,\n    selected: Boolean,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    leading: @Composable (() -> Unit)? = null,\n)"
+    },
+    {
+      "name": "QuestInsetTable",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 174,
+      "summary": "Grouped inset list container.",
+      "signature": "@Composable\nfun QuestInsetTable(\n    modifier: Modifier = Modifier,\n    content: @Composable ColumnScope.() -> Unit,\n)"
+    },
+    {
+      "name": "QuestNavigationBar",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 186,
+      "summary": "Top navigation bar with title and leading/trailing actions.",
+      "signature": "@Composable\nfun QuestNavigationBar(\n    title: String,\n    modifier: Modifier = Modifier,\n    navigation: @Composable RowScope.() -> Unit = {},\n    actions: @Composable RowScope.() -> Unit = {},\n)"
+    },
+    {
+      "name": "QuestPromptRole",
+      "kind": "enum",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 213,
+      "summary": "enum in QuestUi.kt",
+      "signature": "enum class QuestPromptRole { PRIMARY, SECONDARY, DESTRUCTIVE }"
+    },
+    {
+      "name": "QuestPromptAction",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 216,
+      "summary": "Action button for QuestPrompt (12 dp radius across all roles).",
+      "signature": "@Composable\nfun QuestPromptAction(\n    label: String,\n    role: QuestPromptRole,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    enabled: Boolean = true,\n)"
+    },
+    {
+      "name": "QuestPrompt",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 234,
+      "summary": "visionOS-style Alert / Action Sheet dialog container.",
+      "signature": "@Composable\nfun QuestPrompt(\n    title: String,\n    message: String,\n    containerColor: Color,\n    modifier: Modifier = Modifier,\n    badge: (@Composable () -> Unit)? = null,\n    border: BorderStroke? = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),\n    spacing: androidx.compose.ui.unit.Dp = 10.dp,\n    content: @Composable ColumnScope.() -> Unit,\n)"
+    },
+    {
+      "name": "QuestPromptAction",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "layout-and-theme",
+      "file": "quest-ui/src/main/java/dev/questui/QuestUi.kt",
+      "line": 268,
+      "summary": "Action button for QuestPrompt (12 dp radius across all roles).",
+      "signature": "@Composable\nfun QuestPromptAction(\n    label: String,\n    color: Color,\n    emphasized: Boolean,\n    defaultAction: Boolean,\n    modifier: Modifier,\n    onClick: () -> Unit,\n    enabled: Boolean = true,\n)"
+    },
+    {
+      "name": "VisionGlassMaterial",
+      "kind": "data_class",
+      "package": "dev.questui",
+      "category": "glass",
+      "file": "quest-ui/src/main/java/dev/questui/VisionGlass.kt",
+      "line": 26,
+      "summary": "Glass edge width and reflection intensity material token.",
+      "signature": "data class VisionGlassMaterial(val edgeWidth: Dp = 1.4.dp, val reflection: Float = .22f)"
+    },
+    {
+      "name": "LocalVisionGlassMaterial",
+      "kind": "val",
+      "package": "dev.questui",
+      "category": "glass",
+      "file": "quest-ui/src/main/java/dev/questui/VisionGlass.kt",
+      "line": 28,
+      "summary": "CompositionLocal providing VisionGlassMaterial.",
+      "signature": "val LocalVisionGlassMaterial = staticCompositionLocalOf { VisionGlassMaterial() }"
+    },
+    {
+      "name": "LocalVisionViewDirection",
+      "kind": "val",
+      "package": "dev.questui",
+      "category": "glass",
+      "file": "quest-ui/src/main/java/dev/questui/VisionGlass.kt",
+      "line": 31,
+      "summary": "CompositionLocal providing optional view direction offset for specular highlights.",
+      "signature": "val LocalVisionViewDirection = staticCompositionLocalOf<State<Offset>?> { null }"
+    },
+    {
+      "name": "visionSpecularBorder",
+      "kind": "extension_fun",
+      "package": "dev.questui",
+      "category": "glass",
+      "file": "quest-ui/src/main/java/dev/questui/VisionGlass.kt",
+      "line": 33,
+      "summary": "Modifier adding visionOS-style directional specular edge border.",
+      "signature": "fun Modifier.visionSpecularBorder(\n    radius: Dp,\n    interactions: MutableInteractionSource? = null,\n    inset: Dp = 0.dp,\n    material: VisionGlassMaterial? = null,\n): Modifier = composed"
+    },
+    {
+      "name": "VisionGlassSurface",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "glass",
+      "file": "quest-ui/src/main/java/dev/questui/VisionGlass.kt",
+      "line": 86,
+      "summary": "Translucent glass container surface with specular border.",
+      "signature": "@Composable\nfun VisionGlassSurface(\n    modifier: Modifier = Modifier,\n    radius: Dp = 12.dp,\n    content: @Composable () -> Unit,\n)"
+    },
+    {
+      "name": "VisionGlassButton",
+      "kind": "composable",
+      "package": "dev.questui",
+      "category": "glass",
+      "file": "quest-ui/src/main/java/dev/questui/VisionGlass.kt",
+      "line": 95,
+      "summary": "Interactive glass-styled button surface.",
+      "signature": "@Composable\nfun VisionGlassButton(\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n    radius: Dp = 12.dp,\n    enabled: Boolean = true,\n    content: @Composable () -> Unit,\n)"
+    }
+  ]
+}

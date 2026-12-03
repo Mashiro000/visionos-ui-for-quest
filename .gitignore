@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+.idea/
+.DS_Store
+**/build/
+local.properties
+mcp-server/node_modules/
+mcp-server/dist/

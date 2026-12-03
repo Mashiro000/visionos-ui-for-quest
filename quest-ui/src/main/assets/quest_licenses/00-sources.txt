@@ -1,0 +1,36 @@
+librime 1.16.1 · BSD-3-Clause
+https://github.com/rime/librime/tree/de4700e9f6b75b109910613df907965e3cbe0567
+
+Android ARM64 library binaries · Fcitx5 for Android prebuilt
+https://github.com/fcitx5-android/prebuilt/tree/3f987c60ae1485a7b2a2cf7db301726af4700f29
+Build recipes, pinned dependencies and Android patches
+https://github.com/fcitx5-android/prebuilder/tree/d7774b67a46237ed53aae913c7f02ddb367f647c
+
+雾凇拼音 / Rime Ice · GPL-3.0-only
+https://github.com/iDvel/rime-ice/tree/927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6
+Included when the optional Chinese build assets are prepared:
+cn_dicts/8105.dict.yaml, cn_dicts/base.dict.yaml,
+cn_dicts/ext.dict.yaml, cn_dicts/others.dict.yaml.
+The tables retain their original comments, including upstream data credits.
+
+glog · BSD-3-Clause
+https://github.com/google/glog/tree/7b134a5c82c0c0b5698bb6bf7a835b230c5638e4
+
+LevelDB · BSD-3-Clause
+https://github.com/google/leveldb/tree/99b3c03b3284f5886f9ef9a4ef703d57373e61be
+
+Marisa · BSD-2-Clause OR LGPL-2.1-or-later (BSD-2-Clause used here)
+https://github.com/s-yata/marisa-trie/tree/3e87d53b78e15f2f43783d5e376561a8c9722051
+
+OpenCC · Apache-2.0
+https://github.com/BYVoid/OpenCC/tree/907bfcbbd3aae86ff04bc8eaca67c8af03108ddf
+
+yaml-cpp · MIT
+https://github.com/jbeder/yaml-cpp/tree/56e3bb550c91fd7005566f19c079cb7a503223cf
+
+Boost 1.90.0 · BSL-1.0
+https://github.com/boostorg/boost/tree/boost-1.90.0
+
+Android NDK r28c C++ runtime · Apache-2.0 with LLVM Exceptions
+https://github.com/android/ndk/releases/tag/r28c
+https://android.googlesource.com/toolchain/llvm-project/+/97a699bf4812a18fb657c2779f5296a4ab2694d2/libcxx/

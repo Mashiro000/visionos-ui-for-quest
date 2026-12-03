@@ -1,0 +1,16 @@
+Quest UI Gallery offline cover sample catalog
+
+Source index: https://github.com/threethan/MetaMetadata
+Source art: Meta Horizon Store CDN
+Package matching happens locally in the sample application.
+
+The images are shown as artwork for their associated apps and remain the
+property of their respective rightsholders. They are not part of the
+reusable Quest UI library.
+
+The catalog directory contains the November 2026 public Meta Store promotion,
+Top Seller, Top Rated and New & Hot selections, plus a set of notable VR
+releases from the same source. Public snapshot: MetaMetadata commit
+6e73187bd45ab26b9c7187f6cb3277e2623c5c3d. The artwork is stored offline and the
+app does not query an external service for the headset's installed packages.
+The catalog also includes first-party listings from the same public snapshot.

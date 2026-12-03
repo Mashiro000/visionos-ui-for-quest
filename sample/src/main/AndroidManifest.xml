@@ -1,0 +1,328 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="horizonos.permission.HEADSET_CAMERA" />
+    <uses-feature android:name="horizonos.feature.HEADSET_CAMERA" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.oculus.intent.category.VR" />
+        </intent>
+    </queries>
+    <application android:label="Quest UI Gallery" android:theme="@style/QuestWindow">
+        <activity android:name=".MainActivity" android:exported="true" android:resizeableActivity="true">
+            <layout android:defaultWidth="1060dp" android:defaultHeight="720dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".StandardMenuWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.menu">
+            <layout android:defaultWidth="280dp" android:defaultHeight="671dp"
+                android:minWidth="280dp" android:minHeight="671dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".InlineMenuWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.menu">
+            <layout android:defaultWidth="280dp" android:defaultHeight="655dp"
+                android:minWidth="280dp" android:minHeight="655dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".HeaderMenuWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.menu">
+            <layout android:defaultWidth="304dp" android:defaultHeight="642dp"
+                android:minWidth="304dp" android:minHeight="642dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".CheckmarkMenuWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.menu">
+            <layout android:defaultWidth="280dp" android:defaultHeight="671dp"
+                android:minWidth="280dp" android:minHeight="671dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".AccessoryMenuWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.menu">
+            <layout android:defaultWidth="248dp" android:defaultHeight="68dp"
+                android:minWidth="248dp" android:minHeight="68dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".PanelActivity" android:exported="false"
+            android:resizeableActivity="true" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.panel">
+            <layout android:defaultWidth="1280dp" android:defaultHeight="720dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".HomeScreenExampleWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:theme="@style/QuestTransparentWindow"
+            android:taskAffinity="${applicationId}.homeScreen">
+            <layout android:defaultWidth="1440dp" android:defaultHeight="720dp"
+                android:minWidth="1440dp" android:minHeight="720dp" />
+        </activity>
+        <activity android:name=".HomeMenuSettingsWindow" android:exported="false"
+            android:resizeableActivity="true" android:documentLaunchMode="intoExisting"
+            android:taskAffinity="${applicationId}.homeMenuSettings">
+            <layout android:defaultWidth="860dp" android:defaultHeight="620dp"
+                android:minWidth="740dp" android:minHeight="520dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".PlainTableExampleWindow" android:exported="false"
+            android:resizeableActivity="true" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.panel">
+            <layout android:defaultWidth="500dp" android:defaultHeight="812dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SheetOneWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="308dp" android:defaultHeight="170dp"
+                android:minWidth="308dp" android:minHeight="170dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SheetTwoWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="308dp" android:defaultHeight="230dp"
+                android:minWidth="308dp" android:minHeight="230dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SheetThreeWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="308dp" android:defaultHeight="290dp"
+                android:minWidth="308dp" android:minHeight="290dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".StatusWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="256dp" android:defaultHeight="158dp"
+                android:minWidth="256dp" android:minHeight="158dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SingleAlertWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="320dp" android:defaultHeight="227dp"
+                android:minWidth="320dp" android:minHeight="227dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".DoubleAlertWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="320dp" android:defaultHeight="283dp"
+                android:minWidth="320dp" android:minHeight="283dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".TripleAlertWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="320dp" android:defaultHeight="339dp"
+                android:minWidth="320dp" android:minHeight="339dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".TextAlertWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="320dp" android:defaultHeight="318dp"
+                android:minWidth="320dp" android:minHeight="318dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".CustomAlertWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="320dp" android:defaultHeight="494dp"
+                android:minWidth="320dp" android:minHeight="494dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".CodeAlertWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.prompt"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="320dp" android:defaultHeight="342dp"
+                android:minWidth="320dp" android:minHeight="342dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".CollaborationShareWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.activityView">
+            <layout android:defaultWidth="380dp" android:defaultHeight="738dp"
+                android:minWidth="380dp" android:minHeight="738dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".BasicShareWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.activityView">
+            <layout android:defaultWidth="380dp" android:defaultHeight="590dp"
+                android:minWidth="380dp" android:minHeight="590dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".ModalShareWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.activityView">
+            <layout android:defaultWidth="480dp" android:defaultHeight="738dp"
+                android:minWidth="480dp" android:minHeight="738dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".ShareIconListWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.activityView">
+            <layout android:defaultWidth="380dp" android:defaultHeight="260dp"
+                android:minWidth="380dp" android:minHeight="260dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlaySessionWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="436dp" android:defaultHeight="164dp"
+                android:minWidth="436dp" android:minHeight="164dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlayActivityWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="436dp" android:defaultHeight="92dp"
+                android:minWidth="436dp" android:minHeight="92dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlayRequestWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="436dp" android:defaultHeight="156dp"
+                android:minWidth="436dp" android:minHeight="156dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlayWideRequestWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="437dp" android:defaultHeight="156dp"
+                android:minWidth="437dp" android:minHeight="156dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlaySessionDialog" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:excludeFromRecents="true" android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="436dp" android:defaultHeight="164dp"
+                android:minWidth="436dp" android:minHeight="164dp" />
+            <meta-data android:name="com.meta.vr.display_mode" android:value="exclusive_system_dialog" />
+            <meta-data android:name="com.meta.vr.exclusive_system_dialog.head_locked" android:value="true" />
+            <meta-data android:name="dialog" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlayActivityDialog" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:excludeFromRecents="true" android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="436dp" android:defaultHeight="92dp"
+                android:minWidth="436dp" android:minHeight="92dp" />
+            <meta-data android:name="com.meta.vr.display_mode" android:value="exclusive_system_dialog" />
+            <meta-data android:name="com.meta.vr.exclusive_system_dialog.head_locked" android:value="true" />
+            <meta-data android:name="dialog" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlayRequestDialog" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:excludeFromRecents="true" android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="436dp" android:defaultHeight="156dp"
+                android:minWidth="436dp" android:minHeight="156dp" />
+            <meta-data android:name="com.meta.vr.display_mode" android:value="exclusive_system_dialog" />
+            <meta-data android:name="com.meta.vr.exclusive_system_dialog.head_locked" android:value="true" />
+            <meta-data android:name="dialog" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".SharePlayWideRequestDialog" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:excludeFromRecents="true" android:taskAffinity="${applicationId}.sharePlay">
+            <layout android:defaultWidth="437dp" android:defaultHeight="156dp"
+                android:minWidth="437dp" android:minHeight="156dp" />
+            <meta-data android:name="com.meta.vr.display_mode" android:value="exclusive_system_dialog" />
+            <meta-data android:name="com.meta.vr.exclusive_system_dialog.head_locked" android:value="true" />
+            <meta-data android:name="dialog" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".PickerWindow"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.pickers">
+            <layout android:defaultWidth="780dp" android:defaultHeight="620dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <activity android:name=".ColorPickerWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.colorPicker"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="408dp" android:defaultHeight="692dp"
+                android:minWidth="408dp" android:minHeight="692dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+        <service android:name=".QuestInputMethodService"
+            android:exported="true"
+            android:label="Quest UI Keyboard"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/quest_input_method" />
+        </service>
+        <activity android:name=".KeyboardWindow" android:exported="false"
+            android:resizeableActivity="false" android:documentLaunchMode="always"
+            android:taskAffinity="${applicationId}.keyboard">
+            <layout android:defaultWidth="544dp" android:defaultHeight="331dp"
+                android:minWidth="544dp" android:minHeight="331dp" />
+            <meta-data android:name="com.oculus.vrshell.supports_blend_effects" android:value="true" />
+            <meta-data android:name="com.oculus.vrshell.supports_panel_shading" android:value="true" />
+        </activity>
+    </application>
+</manifest>

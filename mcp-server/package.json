@@ -1,0 +1,28 @@
+{
+  "name": "questui-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for QuestUI (visionOS-style Jetpack Compose UI library for Meta Quest / Horizon OS).",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "questui-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md"
+  ],
+  "scripts": {
+    "extract": "node scripts/extract-components.mjs",
+    "build": "npm run extract && tsc && chmod +x dist/index.js",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
