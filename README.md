@@ -8,6 +8,69 @@
 
 ---
 
+## 实机效果预览（Meta Quest 3）
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/color-picker.png" alt="QuestColorPicker" height="220" /><br />
+      <b>颜色选择器</b><br />
+      <sub><code>QuestColorPicker</code>（色格 / 光谱 / 滑块）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/pickers.jpg" alt="QuestDatePicker and QuestTimePicker" height="220" /><br />
+      <b>日期与时间选择器</b><br />
+      <sub><code>QuestDatePicker</code> · <code>QuestTimePicker</code></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/keyboard-pinyin.jpg" alt="Quest UI Keyboard Pinyin IME" height="220" /><br />
+      <b>中英文系统输入法</b><br />
+      <sub><code>QuestInputMethodService</code> · <code>QuestKeyboard</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/text-field.jpg" alt="QuestTextField" height="200" /><br />
+      <b>文本输入框</b><br />
+      <sub><code>QuestTextField</code>（圆角矩形 / 胶囊形）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/shareplay-sheet.jpg" alt="SharePlay Floating Panel" height="200" /><br />
+      <b>玻璃浮层与空间按钮</b><br />
+      <sub><code>VisionGlassSurface</code> · <code>QuestButton</code> · <code>QuestSymbolButton</code></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/menus.png" alt="Menus and Sections" height="200" /><br />
+      <b>菜单与分区列表</b><br />
+      <sub><code>QuestSectionHeader</code> · <code>QuestSeparator</code> · <code>QuestSelectionItem</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/lists.png" alt="Sidebar and Lists" height="190" /><br />
+      <b>侧边栏与分组列表</b><br />
+      <sub><code>QuestSidebar</code> · <code>QuestInsetTable</code> · <code>QuestTableRow</code></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/navigation-bars.png" alt="Navigation Bars" height="190" /><br />
+      <b>导航栏（多种布局变体）</b><br />
+      <sub><code>QuestNavigationBar</code>（头像 / 搜索 / 按钮）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/navigation-bars-modal.png" alt="Modal Navigation Bars" height="190" /><br />
+      <b>返回悬停与模态导航栏</b><br />
+      <sub><code>QuestNavigationBar</code> · <code>QuestSymbolButton</code></sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/segmented-control.png" alt="QuestSegmentedControl" width="360" /><br />
+  <b>分段控件</b> · <sub><code>QuestSegmentedControl</code>（高光描边与悬停态）</sub>
+</p>
+
+---
+
 ## 核心特性
 
 - **visionOS 风格玻璃材质**：结合 Horizon OS 窗口合成与跨窗口模糊（`configureQuestGlass()`），提供 `VisionGlassSurface`、`VisionGlassButton`、`VisionGlassMaterial` 与高光边框 `Modifier.visionSpecularBorder`。
@@ -74,16 +137,74 @@ class MainActivity : ComponentActivity() {
 
 ---
 
-## 组件目录
+## 支持的全部组件与公开 API（`dev.questui.*`）
 
-| 分类 | 公开 API (`dev.questui.*`) |
-| :--- | :--- |
-| **主题与玻璃** | `QuestTheme`、`configureQuestGlass()`、`VisionGlassSurface`、`VisionGlassButton`、`VisionGlassMaterial`、`LocalVisionGlassMaterial`、`LocalVisionViewDirection`、`Modifier.visionSpecularBorder`、`QuestPanel` |
-| **导航与布局** | `QuestSidebar`、`QuestSidebarItem`、`QuestNavigationBar`、`QuestTabBar`、`QuestToolbar`、`QuestToolbarWithColor`、`QuestOrnamentToolbar`、`QuestInsetTable`、`QuestTableRow`、`QuestSectionHeader`、`QuestSeparator` |
-| **按钮与控件** | `QuestButton`、`QuestSymbolButton`、`QuestLinkButton`、`QuestDropdownButton`、`QuestToggle`、`QuestCheckbox`、`QuestSlider`、`QuestSegmentedControl`、`QuestSelectionItem`、`QuestTooltip` |
-| **输入与选择器** | `QuestTextField`、`QuestVerificationCodeField`、`QuestColorPicker`、`QuestDatePicker`、`QuestTimePicker`、`QuestKeyboard` |
-| **指示器与弹窗** | `QuestProgressBar`、`QuestActivityIndicator`、`QuestScrollIndicator`、`QuestPageControl`、`QuestPaginationDot`、`QuestPrompt`、`QuestPromptAction` |
-| **系统输入法** | `QuestInputMethodService`、`QuestImeLicensesButton`、`QuestImeMicrophonePermissionActivity` |
+以下列出 `quest-ui` 模块当前提供的全部公开组件、玻璃材质 API、交互枚举与系统输入法能力：
+
+### 1. 主题、窗口与玻璃材质（Glass & Theme）
+| 组件 / API | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `QuestTheme` | Composable | 根主题包装器，提供 visionOS 风格配色、排版与材质本地配置 |
+| `ComponentActivity.configureQuestGlass(blurRadiusPx)` | 扩展函数 | 配置半透明窗口交由 Horizon OS 合成，并请求系统跨窗口背景模糊 |
+| `VisionGlassSurface` | Composable | 带视角高光描边的半透明玻璃容器 |
+| `VisionGlassButton` | Composable | 带玻璃质感与交互态的按钮表面 |
+| `Modifier.visionSpecularBorder(...)` | Modifier | 为任意 Compose 容器叠加方向性高光玻璃描边 |
+| `VisionGlassMaterial` | Data Class | 玻璃描边宽度（`edgeWidth`）与高光反射强度（`reflection`）配置 |
+| `LocalVisionGlassMaterial` / `LocalVisionViewDirection` | CompositionLocal | 全局下发玻璃材质与视角高光方向 |
+| `QuestPanel` | Composable | 标准空间玻璃内容面板容器 |
+
+### 2. 导航、工具栏与列表布局（Navigation & Layout）
+| 组件 / API | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `QuestSidebar` / `QuestSidebarItem` | Composable | 左侧空间导航侧边栏与可选中导航项 |
+| `QuestNavigationBar` | Composable | 顶部导航栏（支持标题、返回、搜索、头像、操作按钮与模态样式） |
+| `QuestTabBar` | Composable | 空间悬浮标签栏 |
+| `QuestToolbar` / `QuestToolbarWithColor` | Composable | 玻璃工具栏（支持默认材质或自定义色调） |
+| `QuestOrnamentToolbar` | Composable | visionOS 风格悬浮装饰工具栏（Ornament） |
+| `QuestInsetTable` / `QuestTableRow` | Composable | 分组内嵌列表容器与交互行 |
+| `QuestSectionHeader` | Composable | 列表与表单分区标题 |
+| `QuestSeparator` | Composable | 细分隔线 |
+
+### 3. 按钮与空间交互控件（Buttons & Controls）
+| 组件 / API | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `QuestButton` | Composable | 空间操作按钮（支持 `QuestButtonShape.Pill` / `RoundedRect`、`QuestButtonSize`、`QuestButtonPreview`） |
+| `QuestSymbolButton` | Composable | 圆形纯图标按钮（支持多种 `QuestSymbolButtonSize`） |
+| `QuestLinkButton` | Composable | 文本链接按钮 |
+| `QuestDropdownButton` | Composable | 带下拉箭头的菜单触发按钮（支持多种 `QuestDropdownSize`） |
+| `QuestToggle` | Composable | visionOS 风格开关 |
+| `QuestCheckbox` | Composable | 复选框 |
+| `QuestSlider` | Composable | 空间滑块（支持 `QuestSliderSize`：`Mini` / `Small` / `Regular` / `Large`） |
+| `QuestSegmentedControl` | Composable | 多选项分段控件 |
+| `QuestSelectionItem` | Composable | 可选中菜单项 / 选项条目 |
+| `QuestTooltip` | Composable | 悬停提示气泡 |
+| `QuestControlPreview` | Enum | 控件交互预览态（`Idle` / `Hover` / `Pressed` / `Disabled`） |
+
+### 4. 输入框与选择器（Inputs & Pickers）
+| 组件 / API | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `QuestTextField` | Composable | 空间文本输入框（支持 `QuestTextFieldShape.Rounded` / `Pill` 及悬停/禁用态） |
+| `QuestVerificationCodeField` | Composable | 分格验证码 / PIN 输入框 |
+| `QuestColorPicker` | Composable | 三模式取色器（`QuestColorPickerMode`：`GRID` / `SPECTRUM` / `SLIDES`，支持透明度、色板与自定义本地化 `QuestColorPickerLabels`） |
+| `QuestDatePicker` | Composable | 空间日历日期选择器 |
+| `QuestTimePicker` | Composable | 空间滚轮时间选择器 |
+
+### 5. 指示器与弹窗提醒（Indicators & Prompts）
+| 组件 / API | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `QuestProgressBar` | Composable | 线性进度条（支持深/浅背景适配） |
+| `QuestActivityIndicator` | Composable | 环形加载指示器 |
+| `QuestScrollIndicator` | Composable | 空间滚动条指示器 |
+| `QuestPageControl` / `QuestPaginationDot` | Composable | 分页指示器圆点条（支持 `QuestPaginationDotKind`：`Selected` / `Default` / `Medium` / `Small`） |
+| `QuestPrompt` / `QuestPromptAction` | Composable | Alert 与 Action Sheet 弹窗（`QuestPromptRole`：`PRIMARY` / `SECONDARY` / `DESTRUCTIVE`，全状态统一 `12.dp` 按钮圆角） |
+
+### 6. 键盘与系统输入法（Keyboard & IME）
+| 组件 / API | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `QuestKeyboard` | Composable | 可嵌入 Compose 页面的空间键盘（支持候选词、语音回调与 `QuestKeyboardLabels`） |
+| `QuestInputMethodService` | Open Class | 可继承的 Android 系统输入法服务（英文 + 可选 Rime 中文全拼与离线语音听写） |
+| `QuestImeLicensesButton` | Composable | 一键打开输入法上游开源许可与词库声明页面 |
+| `QuestImeMicrophonePermissionActivity` | Activity | 系统输入法语音听写麦克风权限请求辅助 Activity |
 
 ---
 
