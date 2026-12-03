@@ -38,7 +38,7 @@ dependencies {
 
 afterEvaluate {
     val githubUser = providers.gradleProperty("QUESTUI_GITHUB_USER").orElse("Mashiro000").get()
-    val githubRepo = providers.gradleProperty("QUESTUI_GITHUB_REPO").orElse("visionos-design-for-quest").get()
+    val githubRepo = providers.gradleProperty("QUESTUI_GITHUB_REPO").orElse("visionos-ui-for-quest").get()
     val developerName = providers.gradleProperty("QUESTUI_DEVELOPER_NAME").orElse(githubUser).get()
     val repoUrl = "https://github.com/$githubUser/$githubRepo"
 

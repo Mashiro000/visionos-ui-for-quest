@@ -1,4 +1,4 @@
-# QuestUI (`visionos-design-for-quest`)
+# QuestUI (`visionos-ui-for-quest`)
 
 面向 Meta Quest（Horizon OS）2D Android 应用的 Kotlin / Jetpack Compose 空间 UI 组件库，在 Quest 上实现 **visionOS 风格**的玻璃质感、高光描边、空间交互控件与系统输入法。
 
@@ -101,7 +101,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.Mashiro000.visionos-design-for-quest:quest-ui:0.1.0")
+    implementation("com.github.Mashiro000.visionos-ui-for-quest:quest-ui:0.1.0")
 }
 ```
 
