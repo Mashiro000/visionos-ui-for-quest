@@ -81,6 +81,10 @@
 
 ---
 
+## 采用组件库设计
+
+**OmniQuest** 是为 Meta Quest 和 Horizon OS 打造的原生工具箱与空间启动器。项目用 QuestUI 的 Jetpack Compose 组件实现玻璃界面、空间控件和独立工具窗口，涵盖 Quest 优化的 Shizuku、应用安装与权限管理、单应用音量、按键映射、OmniBoost 游戏调校和 OmniLink 手机互联及 4K 网页投屏。项目 README 收录了 Quest 3 上的工具首页和启动器实机截图。[查看 OmniQuest 源码和截图](https://github.com/Mashiro000/OmniQuest)
+
 ## 快速开始
 
 ### 1. 添加 Gradle 依赖（JitPack）
