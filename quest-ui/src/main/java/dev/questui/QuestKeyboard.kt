@@ -170,6 +170,7 @@ internal fun QuestKeyboardContent(
     onClose: (() -> Unit)? = null,
     mode: QuestImeMode = QuestImeMode.ENGLISH,
     availableModes: List<QuestImeMode> = emptyList(),
+    languageStatus: Int? = null,
     onSelectMode: ((QuestImeMode) -> Unit)? = null,
     isTraditional: Boolean = false,
     onToggleScript: (() -> Unit)? = null,
@@ -328,7 +329,14 @@ internal fun QuestKeyboardContent(
             }
             Spacer(Modifier.height(16.dp * verticalRatio))
             val showQuickNumbers = layout == KeyboardLayout.LETTERS && suggestions.isEmpty()
-            if (showQuickNumbers) {
+            if (languageStatus != null && mode.schema != null && layout == KeyboardLayout.LETTERS) {
+                Box(
+                    Modifier.fillMaxWidth().height(32.dp * verticalRatio),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(languageStatus), color = Color(0xD9FFFFFF), fontSize = 13.sp)
+                }
+            } else if (showQuickNumbers) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -759,6 +767,7 @@ internal fun QuestKeyboardContent(
                             }
                         }
                         KeyboardMenu.LANGUAGE -> {
+                            if (languageStatus != null) KeyboardSectionLabel(stringResource(languageStatus))
                             val commonModes = availableModes.filter {
                                 it in setOf(
                                     QuestImeMode.ICE_PINYIN, QuestImeMode.ENGLISH,
@@ -1398,6 +1407,12 @@ private fun Modifier.questKeyGesture(
     allowScroll: Boolean = false,
     onClick: () -> Unit,
 ): Modifier {
+    val feedback = LocalQuestImeHoverFeedback.current
+    if (feedback != null && enabled) {
+        LaunchedEffect(interactionSource, feedback) {
+            interactionSource.interactions.collect { if (it is HoverInteraction.Enter) feedback() }
+        }
+    }
     val currentOnClick by rememberUpdatedState(onClick)
     val currentOnLongClick by rememberUpdatedState(onLongClick)
     val hasLongClick = onLongClick != null
@@ -1517,12 +1532,6 @@ private fun KeyboardKey(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val hovered by source.collectIsHoveredAsState()
-    val feedback = LocalQuestImeHoverFeedback.current
-    if (feedback != null && enabled) {
-        LaunchedEffect(source, feedback) {
-            source.interactions.collect { if (it is HoverInteraction.Enter) feedback() }
-        }
-    }
     val fill = when {
         !enabled -> appearance.fill.copy(alpha = appearance.fill.alpha * 0.45f)
         pressed -> if (appearance == KeyAppearance.FUNCTION) Color(0x4DFFFFFF) else Color(0x5EFFFFFF)

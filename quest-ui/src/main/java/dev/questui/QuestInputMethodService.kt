@@ -1,9 +1,15 @@
 package dev.questui
 
+import android.content.Context
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.provider.Settings
 import android.text.InputType
 import android.view.ContextThemeWrapper
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.widget.Toast
 import android.view.View
 import android.view.Window
@@ -15,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.motionEventSpy
 import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -35,16 +42,18 @@ import android.icu.text.Transliterator
 import android.view.KeyEvent
 import java.util.Locale
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private const val QuestImeWidth = 624
 private const val QuestImeHeight = 284
 
 open class QuestInputMethodService : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner {
+    companion object {
+        suspend fun warmUpChineseInput(context: Context): Boolean = QuestRime.prepare(context.applicationContext)
+    }
+
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val stateRegistry = SavedStateRegistryController.create(this)
     override val lifecycle: Lifecycle get() = lifecycleRegistry
@@ -86,36 +95,64 @@ open class QuestInputMethodService : InputMethodService(), LifecycleOwner, Saved
         super.onCreate()
         stateRegistry.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        scope.launch {
-            val ready = QuestRime.prepare(applicationContext)
-            if (ready) {
-                availableModes = withContext(Dispatchers.IO) {
-                    QuestImeMode.entries.filter { option ->
-                        val schema = option.schema ?: return@filter true
-                        val probe = QuestRime.create(schema)
-                        if (probe == 0L) false else {
-                            QuestRime.destroy(probe)
-                            true
-                        }
-                    }
-                }
+        val bundledFiles = assets.list("quest_rime").orEmpty().toSet()
+        availableModes = QuestImeMode.entries.filter { option ->
+            option.schema == null || "${option.schema}.schema.yaml" in bundledFiles
+        }
+        val stored = inputPreferences.getString("input_mode", null)
+        val firstChinese = availableModes.firstOrNull { it.schema != null }
+        lastChinese = availableModes.firstOrNull {
+            it.schema != null && it.name == inputPreferences.getString("last_chinese", null)
+        } ?: firstChinese ?: QuestImeMode.ICE_PINYIN
+        mode = availableModes.firstOrNull { it.name == stored }
+            ?: if (inputPreferences.getBoolean("chinese", false)) {
+                firstChinese ?: QuestImeMode.ENGLISH
+            } else {
+                QuestImeMode.ENGLISH
             }
-            val stored = inputPreferences.getString("input_mode", null)
-            mode = availableModes.firstOrNull { it.name == stored }
-                ?: if (ready && inputPreferences.getBoolean("chinese", false)) QuestImeMode.ICE_PINYIN else QuestImeMode.ENGLISH
-            lastChinese = availableModes.firstOrNull { it.name == inputPreferences.getString("last_chinese", null) && it.schema != null }
-                ?: QuestImeMode.ICE_PINYIN
-            traditional = inputPreferences.getBoolean("traditional", false)
-            rimeReady = ready
+        traditional = inputPreferences.getBoolean("traditional", false)
+
+        if (firstChinese == null) {
+            rimeReady = false
+        } else {
+            scope.launch {
+                val ready = warmUpChineseInput(applicationContext)
+                if (!ready) {
+                    mode = QuestImeMode.ENGLISH
+                    availableModes = listOf(QuestImeMode.ENGLISH)
+                }
+                rimeReady = ready
+            }
+        }
+    }
+
+    private var hoverDevice: InputDevice? = null
+    private var lastHoverTickMs = 0L
+
+    private fun trackHoverDevice(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> hoverDevice = event.device
+            MotionEvent.ACTION_HOVER_EXIT -> hoverDevice = null
         }
     }
 
     private fun performKeyHoverFeedback() {
-        val effect = if (android.os.Build.VERSION.SDK_INT >= 34) {
-            HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-        } else {
-            HapticFeedbackConstants.CLOCK_TICK
+        val now = SystemClock.uptimeMillis()
+        if (now - lastHoverTickMs < 24L) return
+        if (Settings.System.getInt(contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return
+        lastHoverTickMs = now
+
+        @Suppress("DEPRECATION")
+        val vibrator = hoverDevice?.let { device ->
+            if (Build.VERSION.SDK_INT >= 31) device.vibratorManager.defaultVibrator else device.vibrator
         }
+        if (vibrator?.hasVibrator() == true && runCatching {
+                vibrator.vibrate(VibrationEffect.createOneShot(24, 120))
+            }.isSuccess
+        ) return
+
+        val effect = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
+        else HapticFeedbackConstants.CLOCK_TICK
         inputView?.performHapticFeedback(effect)
     }
 
@@ -135,6 +172,7 @@ open class QuestInputMethodService : InputMethodService(), LifecycleOwner, Saved
             CompositionLocalProvider(LocalQuestImeHoverFeedback provides hoverFeedback) {
                 QuestTheme {
                     Box(Modifier.size(QuestImeWidth.dp, QuestImeHeight.dp)
+                        .motionEventSpy(::trackHoverDevice)
                         .padding(bottom = 8.dp)) {
                         key(session) {
                             val displayedRevision = candidateRevision
@@ -205,6 +243,12 @@ open class QuestInputMethodService : InputMethodService(), LifecycleOwner, Saved
                                 onClose = onCloseCb,
                                 mode = if (privateEditor) QuestImeMode.ENGLISH else mode,
                                 availableModes = if (privateEditor) emptyList() else availableModes,
+                                languageStatus = when {
+                                    privateEditor -> null
+                                    rimeReady == false -> R.string.quest_chinese_unavailable
+                                    rimeReady == null -> R.string.quest_chinese_preparing
+                                    else -> null
+                                },
                                 onSelectMode = if (privateEditor) null else onSelectModeCb,
                                 isTraditional = traditional,
                                 onToggleScript = if (canToggleScript) onToggleScriptCb else null,
@@ -246,6 +290,7 @@ open class QuestInputMethodService : InputMethodService(), LifecycleOwner, Saved
 
     override fun onWindowHidden() {
         dictation.cancel()
+        hoverDevice = null
         endComposition()
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
         super.onWindowHidden()
@@ -342,7 +387,14 @@ open class QuestInputMethodService : InputMethodService(), LifecycleOwner, Saved
                     (mode == QuestImeMode.TERRA_PINYIN && it in '1'..'5') }
             }
             if (rimeKey != null) {
-                if (rimeSession == 0L) rimeSession = QuestRime.create(checkNotNull(mode.schema))
+                if (rimeReady != true) return
+                if (rimeSession == 0L) {
+                    rimeSession = QuestRime.create(checkNotNull(mode.schema))
+                    if (rimeSession == 0L) {
+                        Toast.makeText(this, R.string.quest_chinese_unavailable, Toast.LENGTH_SHORT).show()
+                        return
+                    }
+                }
                 if (handleRimeKey(rimeKey.code)) return
             }
             if (composing) {
@@ -404,12 +456,12 @@ open class QuestInputMethodService : InputMethodService(), LifecycleOwner, Saved
 
     private fun toggleLanguage() {
         if (privateEditor) return
-        if (rimeReady != true) {
-            val message = if (rimeReady == null) R.string.quest_chinese_preparing else R.string.quest_chinese_unavailable
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        val next = if (chinese) QuestImeMode.ENGLISH else lastChinese
+        if (next !in availableModes) {
+            Toast.makeText(this, R.string.quest_chinese_unavailable, Toast.LENGTH_SHORT).show()
             return
         }
-        selectMode(if (chinese) QuestImeMode.ENGLISH else lastChinese)
+        selectMode(next)
         Toast.makeText(this, mode.title, Toast.LENGTH_SHORT).show()
     }
 
