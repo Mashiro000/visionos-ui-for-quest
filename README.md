@@ -2,7 +2,7 @@
 
 面向 Meta Quest（Horizon OS）2D Android 应用的 Kotlin / Jetpack Compose 空间 UI 组件库，在 Quest 上实现 **visionOS 风格**的玻璃质感、高光描边、空间交互控件与系统输入法。
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > **A Kotlin / Jetpack Compose UI library** bringing visionOS-style glassmorphism, specular edges, spatial controls, and a built-in bilingual IME to Meta Quest (Horizon OS) 2D Android apps.
 
@@ -111,7 +111,7 @@ dependencies {
 }
 ```
 
-> **本地联调方式**：在同仓库中可直接使用 `implementation(project(":quest-ui"))`；跨项目本地引用可运行 `./gradlew :quest-ui:publishToMavenLocal`，再添加 `mavenLocal()` 与 `implementation("com.github.Mashiro000:quest-ui:0.1.0")`。POM 已包含完整 GPL-3.0 协议元数据，支持 `AboutLibraries` / `oss-licenses-plugin` 自动收集开源许可。
+> **本地联调方式**：在同仓库中可直接使用 `implementation(project(":quest-ui"))`；跨项目本地引用可运行 `./gradlew :quest-ui:publishToMavenLocal`，再添加 `mavenLocal()` 与 `implementation("com.github.Mashiro000:quest-ui:0.1.0")`。POM 已包含MIT 协议元数据，支持 `AboutLibraries` / `oss-licenses-plugin` 自动收集开源许可。
 
 ### 2. 在 Activity 中启用玻璃窗口与组件
 
@@ -274,8 +274,8 @@ adb install -r sample/build/outputs/apk/debug/sample-debug.apk
 
 ## 开源协议与免责声明
 
-本项目基于 **GNU General Public License v3.0 (GPL-3.0)** 开源，完整条款见 [LICENSE](LICENSE)。
+本项目自有代码采用 **MIT 协议**，允许商业使用和闭源分发。分发副本或实质性部分时须保留版权及许可声明，完整条款见 [LICENSE](LICENSE)。
 
-第三方组件与词库（如 `librime`、`rime-ice` 等）的许可声明位于 `quest-ui/src/main/assets/quest_licenses/`。
+第三方组件与词库仍适用各自的许可。闭源分发前请核对打包内容，尤其是采用 GPL-3.0-only 的雾凇拼音词表。第三方组件与词库（如 `librime`、`rime-ice` 等）的许可声明位于 `quest-ui/src/main/assets/quest_licenses/`。
 
 > **免责声明**：本项目为独立的开源实现，与 Apple Inc. 或 Meta Platforms, Inc. 无任何官方关联、背书或授权关系。visionOS 和 Meta Quest / Horizon OS 分别为各自所有者的商标。

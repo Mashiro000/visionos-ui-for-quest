@@ -61,8 +61,8 @@ afterEvaluate {
                     url.set(repoUrl)
                     licenses {
                         license {
-                            name.set("GNU General Public License v3.0")
-                            url.set("https://www.gnu.org/licenses/gpl-3.0.txt")
+                            name.set("MIT License")
+                            url.set("https://opensource.org/license/mit")
                             distribution.set("repo")
                         }
                     }

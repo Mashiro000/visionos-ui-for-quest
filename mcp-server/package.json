@@ -2,7 +2,7 @@
   "name": "questui-mcp",
   "version": "0.1.0",
   "description": "MCP server for QuestUI (visionOS-style Jetpack Compose UI library for Meta Quest / Horizon OS).",
-  "license": "GPL-3.0-only",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "questui-mcp": "./dist/index.js"
