@@ -32,7 +32,9 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     api(platform("androidx.compose:compose-bom:2026.02.01"))
     api("androidx.compose.material3:material3")
+    api("dev.chrisbanes.haze:haze:1.7.2")
     implementation("androidx.activity:activity:1.12.4")
+    implementation("androidx.activity:activity-compose:1.12.4")
     implementation(fileTree(layout.buildDirectory.dir("questRime/libs")) { include("*.jar") })
 }
 

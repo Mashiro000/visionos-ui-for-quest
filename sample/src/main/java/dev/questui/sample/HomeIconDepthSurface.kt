@@ -10,29 +10,91 @@ import android.util.Log
 import android.view.SurfaceControl
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import kotlin.math.roundToInt
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+internal class IconLift(val progress: State<Float>, val lifted: Boolean)
+
+private val restingIconLift = IconLift(mutableStateOf(0f), false)
+
+@Composable
+internal fun rememberIconLift(active: Boolean, dampingRatio: Float): IconLift {
+    var animation by remember { mutableStateOf<Animatable<Float, AnimationVector1D>?>(null) }
+    var lifted by remember { mutableStateOf(false) }
+    if (active || animation != null) {
+        LaunchedEffect(active, dampingRatio) {
+            val lift = animation ?: Animatable(0f).also { animation = it }
+            if (!active) delay(180)
+            lifted = active
+            lift.animateTo(if (active) 1f else 0f, spring(dampingRatio = dampingRatio, stiffness = 420f))
+            if (!active) animation = null
+        }
+    }
+    return animation?.let { IconLift(it.asState(), lifted) } ?: restingIconLift
+}
+
+@Composable
+internal fun LayeredIcon(background: ImageBitmap, foreground: ImageBitmap?, shape: Shape, modifier: Modifier) {
+    Box(modifier.clip(shape).drawWithCache {
+        val images = listOfNotNull(background, foreground).map { image ->
+            val scale = ContentScale.Fit.computeScaleFactor(Size(image.width.toFloat(), image.height.toFloat()), size)
+            val width = (image.width * scale.scaleX).roundToInt()
+            val height = (image.height * scale.scaleY).roundToInt()
+            val offset = IntOffset(((size.width - width) / 2f).roundToInt(), ((size.height - height) / 2f).roundToInt())
+            Triple(image, offset, IntSize(width, height))
+        }
+        onDrawBehind {
+            for ((image, offset, dimensions) in images) {
+                drawImage(image, dstOffset = offset, dstSize = dimensions, filterQuality = FilterQuality.High)
+            }
+        }
+    })
+}
 
 @Composable
 internal fun HomeIconDepthSurface(
     icon: ImageBitmap, lift: State<Float>, layered: Boolean, cornerPercent: Int, modifier: Modifier, onReady: (Boolean) -> Unit,
 ) {
     key(cornerPercent) {
-        AndroidView(modifier = modifier,
+        AndroidView(
+            modifier = modifier,
             factory = { context -> IconDepthView(context, icon, layered, cornerPercent, onReady) },
             update = { it.setLift(lift.value) },
         )
     }
 }
 
-private class IconDepthView(context: Context, icon: ImageBitmap, private val layered: Boolean, private val cornerPercent: Int, onReady: (Boolean) -> Unit) :
-    SurfaceView(context), SurfaceHolder.Callback {
+private class IconDepthView(
+    context: Context,
+    icon: ImageBitmap,
+    private val layered: Boolean,
+    private val cornerPercent: Int,
+    onReady: (Boolean) -> Unit,
+) : SurfaceView(context), SurfaceHolder.Callback {
     private val image = icon.asAndroidBitmap()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val ready = onReady
@@ -105,7 +167,6 @@ private class IconDepthView(context: Context, icon: ImageBitmap, private val lay
             }
             true
         }.getOrDefault(false)
-        Log.i("QuestIconDepth", "Depth transaction submitted; frame posted=$rendered")
         ready(rendered)
     }
 

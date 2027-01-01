@@ -63,6 +63,8 @@ internal fun rememberAppLanguage(preferences: SharedPreferences): Language {
 private const val MATCH_AMBIENT = "matchAmbientLight"
 private const val WINDOW = "windowOpacity"
 private const val CONTROLS = "floatingOpacity"
+internal const val WINDOW_BLUR_ENABLED = "windowBlurEnabled"
+internal const val TAB_BAR_SINK_WHEN_COLLAPSED = "tabBarSinkWhenCollapsed"
 
 internal data class Appearance(
     val tint: Color,
@@ -70,17 +72,31 @@ internal data class Appearance(
     val hasAmbientSample: Boolean,
     val windowOpacity: Int,
     val floatingOpacity: Int,
+    val windowBlurEnabled: Boolean = true,
+    val tabBarSinkWhenCollapsed: Boolean = false,
 ) {
-    val windowColor get() = tint.copy(alpha = windowOpacity / 100f)
+    /**
+     * Horizon OS applies window-level blur once attached and does not dynamically detach it cleanly.
+     * Turning blur off fills the root surface with a fully opaque base color (alpha = 1f) to occlude it.
+     */
+    val windowColor get() = tint.copy(alpha = if (windowBlurEnabled) windowOpacity / 100f else 1f)
     val floatingColor get() = tint.copy(alpha = floatingOpacity / 100f)
 }
 
-private data class AppearancePreferences(val matchAmbient: Boolean, val window: Int, val controls: Int)
+private data class AppearancePreferences(
+    val matchAmbient: Boolean,
+    val window: Int,
+    val controls: Int,
+    val windowBlur: Boolean,
+    val tabBarSink: Boolean,
+)
 
 private fun SharedPreferences.appearance() = AppearancePreferences(
     getBoolean(MATCH_AMBIENT, false),
     getInt(WINDOW, 50).coerceIn(0, 100),
     getInt(CONTROLS, 95).coerceIn(0, 100),
+    getBoolean(WINDOW_BLUR_ENABLED, true),
+    getBoolean(TAB_BAR_SINK_WHEN_COLLAPSED, false),
 )
 
 @Composable
@@ -88,7 +104,9 @@ internal fun rememberAppearance(preferences: SharedPreferences): Appearance {
     var settings by remember(preferences) { mutableStateOf(preferences.appearance()) }
     DisposableEffect(preferences) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == MATCH_AMBIENT || key == WINDOW || key == CONTROLS || key == null) {
+            if (key == MATCH_AMBIENT || key == WINDOW || key == CONTROLS ||
+                key == WINDOW_BLUR_ENABLED || key == TAB_BAR_SINK_WHEN_COLLAPSED || key == null
+            ) {
                 settings = preferences.appearance()
             }
         }
@@ -98,7 +116,15 @@ internal fun rememberAppearance(preferences: SharedPreferences): Appearance {
     }
     val sampledTint = rememberAmbientLight(settings.matchAmbient)
     val tint by animateColorAsState(sampledTint ?: DefaultWindowTint, label = "Ambient tint")
-    return Appearance(tint, settings.matchAmbient, sampledTint != null, settings.window, settings.controls)
+    return Appearance(
+        tint = tint,
+        ambientLightEnabled = settings.matchAmbient,
+        hasAmbientSample = sampledTint != null,
+        windowOpacity = settings.window,
+        floatingOpacity = settings.controls,
+        windowBlurEnabled = settings.windowBlur,
+        tabBarSinkWhenCollapsed = settings.tabBarSink,
+    )
 }
 
 @Composable
@@ -151,6 +177,33 @@ internal fun AppearanceSettings(language: Language, appearance: Appearance, pref
                 },
             )
         }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(language("Window background blur", "窗口背景模糊"),
+                    style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (appearance.windowBlurEnabled) {
+                        language(
+                            "Translucent glass revealing Quest single-window background blur",
+                            "开启时使用半透明底色透出 Quest 单窗口背景模糊",
+                        )
+                    } else {
+                        language(
+                            "Filled with a fully opaque base color to mask the system blur",
+                            "关闭时覆盖完全不透明底色以遮挡系统模糊层",
+                        )
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            QuestToggle(
+                checked = appearance.windowBlurEnabled,
+                onCheckedChange = { enabled ->
+                    preferences.edit().putBoolean(WINDOW_BLUR_ENABLED, enabled).apply()
+                },
+            )
+        }
         OpacitySlider(language("Main window opacity", "主窗口不透明度"), appearance.windowOpacity) {
             preferences.edit().putInt(WINDOW, it).apply()
         }
@@ -159,6 +212,27 @@ internal fun AppearanceSettings(language: Language, appearance: Appearance, pref
         }
         Surface(shape = MaterialTheme.shapes.medium, color = appearance.floatingColor) {
             Text(language("Floating controls preview", "悬浮控件预览"), Modifier.padding(12.dp))
+        }
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(language("Sink Tab Bar when collapsed", "TabBar 收起时下沉"),
+                    style = MaterialTheme.typography.titleMedium)
+                Text(
+                    language(
+                        "Place collapsed Tab Bar behind the main window and raise it on hover so it never blocks left-edge clicks",
+                        "开启后收起态下沉到主窗口后方，手势悬停时自动上浮展开，避免遮挡主窗口左侧点击；关闭则保持原高度",
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            QuestToggle(
+                checked = appearance.tabBarSinkWhenCollapsed,
+                onCheckedChange = { enabled ->
+                    preferences.edit().putBoolean(TAB_BAR_SINK_WHEN_COLLAPSED, enabled).apply()
+                },
+            )
         }
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

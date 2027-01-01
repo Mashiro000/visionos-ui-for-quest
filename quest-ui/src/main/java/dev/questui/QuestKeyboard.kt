@@ -88,7 +88,7 @@ data class QuestKeyboardLabels(
     val dictation: String = "Dictation",
 )
 
-private enum class KeyboardLayout { LETTERS, NUMBERS, EMOJI }
+private enum class KeyboardLayout { LETTERS, NUMBERS, SYMBOLS, EMOJI }
 private enum class LetterLayout(val rows: List<String>) {
     QWERTY(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")),
     QWERTZ(listOf("qwertzuiop", "asdfghjkl", "yxcvbnm")),
@@ -124,11 +124,15 @@ private object QuestClipboardHistory {
     }
 }
 
-private val numberRows = listOf("1234567890", "@#&*()-+=", "!?\"':;/").map { row -> row.map(Char::toString) }
-private val emojiRows = listOf(
-    listOf("😀", "😃", "😄", "😁", "😆", "😅", "😂", "🙂", "😊", "😍"),
-    listOf("🥰", "😘", "😎", "🤔", "🙃", "😴", "😮", "😢", "😭"),
-    listOf("👍", "👏", "🙌", "❤️", "✨", "🔥", "🎉"),
+private val chineseNumberRows = listOf(
+    listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+    listOf("-", "/", ":", ";", "(", ")", "¥", "@", "“", "”"),
+    listOf("。", "，", "、", "？", "！", "."),
+)
+private val englishNumberRows = listOf(
+    listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+    listOf("-", "/", ":", ";", "(", ")", "$", "&", "@", "\""),
+    listOf(".", ",", "?", "!", "'", "_"),
 )
 
 @Composable
@@ -141,13 +145,26 @@ fun QuestKeyboard(
     onDictation: (() -> Unit)? = null,
     onReturn: (() -> Unit)? = null,
     onInsert: ((String) -> Unit)? = null,
+    onInsertRaw: ((String) -> Unit)? = null,
     onPaste: ((String) -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onSuggestion: ((String) -> Unit)? = null,
     onClose: (() -> Unit)? = null,
 ) {
-    QuestKeyboardContent(value, onValueChange, suggestions, modifier, labels, onDictation,
-        onReturn, onInsert, onPaste, onDelete, onSuggestion, onClose = onClose)
+    QuestKeyboardContent(
+        value = value,
+        onValueChange = onValueChange,
+        suggestions = suggestions,
+        modifier = modifier,
+        labels = labels,
+        onDictation = onDictation,
+        onReturn = onReturn,
+        onInsert = onInsert,
+        onPaste = onPaste,
+        onDelete = onDelete,
+        onSuggestion = onSuggestion,
+        onClose = onClose,
+    )
 }
 
 @Composable
@@ -160,6 +177,7 @@ internal fun QuestKeyboardContent(
     onDictation: (() -> Unit)? = null,
     onReturn: (() -> Unit)? = null,
     onInsert: ((String) -> Unit)? = null,
+    onInsertRaw: ((String) -> Unit)? = null,
     onPaste: ((String) -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onSuggestion: ((String) -> Unit)? = null,
@@ -181,10 +199,27 @@ internal fun QuestKeyboardContent(
     dictationLevel: Float = 0f,
     onDictationPermission: (() -> Unit)? = null,
     onCancelDictation: (() -> Unit)? = null,
+    showQuickNumberRow: Boolean = true,
+    autoResetShift: Boolean = true,
+    clipboardHistoryEnabled: Boolean = true,
+    initialLetterLayout: String = QuestImePrefs.DEFAULT_LETTER_LAYOUT,
+    onLetterLayoutChange: ((String) -> Unit)? = null,
+    onKeyFeedback: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var layout by rememberSaveable { mutableStateOf(KeyboardLayout.LETTERS) }
-    var letterLayout by rememberSaveable { mutableStateOf(LetterLayout.QWERTY) }
+    var letterLayout by rememberSaveable {
+        mutableStateOf(
+            LetterLayout.entries.firstOrNull { it.name.equals(initialLetterLayout, ignoreCase = true) }
+                ?: LetterLayout.QWERTY
+        )
+    }
+    LaunchedEffect(initialLetterLayout) {
+        val target = LetterLayout.entries.firstOrNull { it.name.equals(initialLetterLayout, ignoreCase = true) }
+        if (target != null && target != letterLayout) {
+            letterLayout = target
+        }
+    }
     var shift by rememberSaveable { mutableStateOf(false) }
     var menu by rememberSaveable { mutableStateOf<KeyboardMenu?>(null) }
 
@@ -222,6 +257,14 @@ internal fun QuestKeyboardContent(
         onValueChange(TextFieldValue(value.text.replaceRange(start, end, text), TextRange(start + text.length)))
     }
 
+    fun insertRaw(text: String) {
+        if (onInsertRaw != null) {
+            onInsertRaw(text)
+            return
+        }
+        insert(text)
+    }
+
     fun paste(text: String) {
         if (text.isEmpty()) return
         if (onPaste != null) {
@@ -248,7 +291,8 @@ internal fun QuestKeyboardContent(
     }
 
     BoxWithConstraints(modifier.widthIn(max = 624.dp).fillMaxWidth().clipToBounds()) {
-        val ratio = (maxWidth / 544.dp).coerceAtLeast(.1f)
+        val containerWidth = maxWidth
+        val ratio = (containerWidth / 544.dp).coerceAtLeast(.1f)
         val bopomofo = mode == QuestImeMode.BOPOMOFO && layout == KeyboardLayout.LETTERS
         val terraTones = mode == QuestImeMode.TERRA_PINYIN && layout == KeyboardLayout.LETTERS
         val verticalRatio = if (maxHeight.value.isFinite()) {
@@ -258,12 +302,23 @@ internal fun QuestKeyboardContent(
         val keyHeight = 44.dp * verticalRatio
         val gap = 8.dp * ratio
         val letterWidth = if (bopomofo) (maxWidth - 32.dp * ratio - gap * 10) / 11 else 44.dp * ratio
+        val isFullPanel = layout == KeyboardLayout.EMOJI || layout == KeyboardLayout.SYMBOLS
+        val isChineseMode = mode.schema != null
+        val lettersReturnText = when (mode) {
+            QuestImeMode.ENGLISH -> "ABC"
+            QuestImeMode.BOPOMOFO -> stringResource(R.string.quest_ime_short_bopomofo)
+            QuestImeMode.WUBI -> stringResource(R.string.quest_ime_short_wubi)
+            QuestImeMode.CANGJIE -> stringResource(R.string.quest_ime_short_cangjie)
+            QuestImeMode.QUICK -> stringResource(R.string.quest_ime_short_quick)
+            QuestImeMode.STROKE -> stringResource(R.string.quest_ime_short_stroke)
+            else -> stringResource(R.string.quest_ime_short_pinyin)
+        }
         val rows = when (layout) {
             KeyboardLayout.LETTERS -> letterLayout.rows.map { row ->
                 (if (shift) row.uppercase() else row).map(Char::toString)
             }
-            KeyboardLayout.NUMBERS -> numberRows
-            KeyboardLayout.EMOJI -> emojiRows
+            KeyboardLayout.NUMBERS -> if (isChineseMode) chineseNumberRows else englishNumberRows
+            KeyboardLayout.SYMBOLS, KeyboardLayout.EMOJI -> emptyList()
         }
         val candidateScroll = key(candidateRevision) { rememberLazyListState() }
         val lastVisible = candidateScroll.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
@@ -271,7 +326,11 @@ internal fun QuestKeyboardContent(
         LaunchedEffect(candidateRevision, suggestions.size, lastVisible) {
             if (lastVisible >= 0 && lastVisible >= suggestions.size - 4) loadCandidates?.invoke()
         }
-        Column(Modifier.fillMaxWidth().padding(bottom = 16.dp * verticalRatio)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = if (isFullPanel) 0.dp else 16.dp * verticalRatio),
+        ) {
             Box(
                 Modifier.fillMaxWidth().height(48.dp * verticalRatio).background(Color(0x4F000000)),
                 contentAlignment = Alignment.Center,
@@ -327,209 +386,300 @@ internal fun QuestKeyboardContent(
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp * verticalRatio))
-            val showQuickNumbers = layout == KeyboardLayout.LETTERS && suggestions.isEmpty()
-            if (languageStatus != null && mode.schema != null && layout == KeyboardLayout.LETTERS) {
-                Box(
-                    Modifier.fillMaxWidth().height(32.dp * verticalRatio),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(stringResource(languageStatus), color = Color(0xD9FFFFFF), fontSize = 13.sp)
-                }
-            } else if (showQuickNumbers) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(32.dp * verticalRatio)
-                        .padding(horizontal = 16.dp * ratio),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp * ratio),
-                ) {
-                    "1234567890".forEach { digit ->
-                        val digitText = digit.toString()
-                        val interactions = remember { MutableInteractionSource() }
-                        val pressed by interactions.collectIsPressedAsState()
-                        val hovered by interactions.collectIsHoveredAsState()
-                        val fill = when {
-                            pressed -> Color(0x4DFFFFFF)
-                            hovered -> Color(0x26FFFFFF)
-                            else -> Color(0x16FFFFFF)
-                        }
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clip(CircleShape)
-                                .background(fill)
-                                .questKeyGesture(
-                                    interactionSource = interactions,
-                                    enabled = true,
-                                    label = digitText,
-                                    onClick = { insert(digitText) },
-                                )
-                                .visionSpecularBorder(100.dp, interactions),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                digitText,
-                                color = Color(0xF5FFFFFF),
-                                fontSize = (14 * minOf(ratio, verticalRatio)).sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            } else if (onCandidateIndex != null) {
-                LazyRow(
-                    state = candidateScroll,
-                    modifier = Modifier.fillMaxWidth().height(32.dp * verticalRatio),
-                    contentPadding = PaddingValues(horizontal = 17.dp * ratio),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp * ratio),
-                ) {
-                    itemsIndexed(suggestions) { index, text ->
-                        val interactions = remember { MutableInteractionSource() }
-                        val pressed by interactions.collectIsPressedAsState()
-                        val hovered by interactions.collectIsHoveredAsState()
-                        val fill = when {
-                            pressed -> Color(0x48FFFFFF)
-                            hovered -> Color(0x24FFFFFF)
-                            index == 0 -> Color(0x1CFFFFFF)
-                            else -> Color(0x10FFFFFF)
-                        }
-                        Box(
-                            Modifier.fillMaxHeight().clip(CircleShape).background(fill)
-                                .hoverable(interactions)
-                                .clickable(interactionSource = interactions, indication = null, role = Role.Button) {
-                                    onCandidateIndex(index)
-                                }
-                                .visionSpecularBorder(100.dp, interactions)
-                                .padding(horizontal = 13.dp * ratio),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text,
-                                color = Color.White,
-                                fontSize = (13.5f * minOf(ratio, verticalRatio)).sp,
-                                fontWeight = if (index == 0) FontWeight.Medium else FontWeight.Normal,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
+            if (layout == KeyboardLayout.EMOJI) {
+                QuestEmojiPanel(
+                    ratio = ratio,
+                    verticalRatio = verticalRatio,
+                    returnText = lettersReturnText,
+                    returnLabel = labels.letters,
+                    deleteLabel = labels.delete,
+                    onInsertEmoji = ::insertRaw,
+                    onDelete = ::delete,
+                    onReturnLetters = { layout = KeyboardLayout.LETTERS },
+                    modifier = Modifier.weight(1f),
+                )
+            } else if (layout == KeyboardLayout.SYMBOLS) {
+                QuestSymbolPanel(
+                    ratio = ratio,
+                    verticalRatio = verticalRatio,
+                    deleteLabel = labels.delete,
+                    onInsertSymbol = ::insertRaw,
+                    onDelete = ::delete,
+                    onReturnNumbers = { layout = KeyboardLayout.NUMBERS },
+                    modifier = Modifier.weight(1f),
+                )
             } else {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 17.dp * ratio),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp * ratio),
-                ) {
-                    repeat(3) { index ->
-                        val text = suggestions.getOrNull(index)
-                        Box(
-                            Modifier.weight(1f).height(32.dp * verticalRatio).clip(CircleShape)
-                                .background(Color(0x0DFFFFFF))
-                                .clickable(enabled = !text.isNullOrEmpty(), role = Role.Button) {
-                                    if (text != null && onSuggestion != null) {
-                                        onSuggestion(text)
-                                    } else if (text != null) {
-                                        val at = value.selection.min
-                                        val before = value.text.substring(0, at)
-                                        val prefix = before.takeLastWhile { !it.isWhitespace() }
-                                        if (value.selection.collapsed && prefix.isNotEmpty() &&
-                                            text.startsWith(prefix, ignoreCase = true)
-                                        ) {
-                                            val updated = value.text.replaceRange(at - prefix.length, at, text)
-                                            onValueChange(TextFieldValue(updated, TextRange(at - prefix.length + text.length)))
+                Spacer(Modifier.height(16.dp * verticalRatio))
+                val showQuickNumbers = showQuickNumberRow && layout == KeyboardLayout.LETTERS && suggestions.isEmpty()
+                val isEmailSuggestionMode = suggestions.isNotEmpty() && suggestions.first().startsWith("@")
+                if (layout == KeyboardLayout.NUMBERS) {
+                    Spacer(Modifier.height(32.dp * verticalRatio))
+                } else if (languageStatus != null && mode.schema != null && layout == KeyboardLayout.LETTERS && !isEmailSuggestionMode) {
+                    Box(
+                        Modifier.fillMaxWidth().height(32.dp * verticalRatio),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(stringResource(languageStatus), color = Color(0xD9FFFFFF), fontSize = 13.sp)
+                    }
+                } else if (showQuickNumbers) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(32.dp * verticalRatio)
+                            .padding(horizontal = 16.dp * ratio),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp * ratio),
+                    ) {
+                        "1234567890".forEach { digit ->
+                            val digitText = digit.toString()
+                            val interactions = remember { MutableInteractionSource() }
+                            val pressed by interactions.collectIsPressedAsState()
+                            val hovered by interactions.collectIsHoveredAsState()
+                            val fill = when {
+                                pressed -> Color(0x4DFFFFFF)
+                                hovered -> Color(0x26FFFFFF)
+                                else -> Color(0x16FFFFFF)
+                            }
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(CircleShape)
+                                    .background(fill)
+                                    .questKeyGesture(
+                                        interactionSource = interactions,
+                                        enabled = true,
+                                        label = digitText,
+                                        onClick = { insertRaw(digitText) },
+                                    )
+                                    .visionSpecularBorder(100.dp, interactions),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    digitText,
+                                    color = Color(0xF5FFFFFF),
+                                    fontSize = (14 * minOf(ratio, verticalRatio)).sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                } else if (suggestions.isEmpty()) {
+                    Spacer(Modifier.height(32.dp * verticalRatio))
+                } else if (isEmailSuggestionMode || (onCandidateIndex == null && suggestions.size > 3)) {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth().height(32.dp * verticalRatio),
+                        contentPadding = PaddingValues(horizontal = 17.dp * ratio),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp * ratio),
+                    ) {
+                        itemsIndexed(suggestions) { index, text ->
+                            val interactions = remember { MutableInteractionSource() }
+                            val pressed by interactions.collectIsPressedAsState()
+                            val hovered by interactions.collectIsHoveredAsState()
+                            val fill = when {
+                                pressed -> Color(0x48FFFFFF)
+                                hovered -> Color(0x28FFFFFF)
+                                index == 0 -> Color(0x220A84FF)
+                                else -> Color(0x14FFFFFF)
+                            }
+                            Box(
+                                Modifier.fillMaxHeight().clip(CircleShape).background(fill)
+                                    .hoverable(interactions)
+                                    .clickable(interactionSource = interactions, indication = null, role = Role.Button) {
+                                        if (onSuggestion != null) {
+                                            onSuggestion(text)
                                         } else {
-                                            val separator = if (prefix.isNotEmpty()) " " else ""
-                                            insert(separator + text)
+                                            insert(text)
                                         }
                                     }
-                                }.semantics {
-                                    if (!text.isNullOrEmpty()) contentDescription = text
-                                }.padding(horizontal = 6.dp * ratio),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (text != null) Text(text, color = Color.White, fontSize = (13 * ratio).sp,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    .visionSpecularBorder(100.dp, interactions)
+                                    .padding(horizontal = 13.dp * ratio),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text,
+                                    color = Color.White,
+                                    fontSize = (13 * minOf(ratio, verticalRatio)).sp,
+                                    fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
-                }
-            }
-            Spacer(Modifier.height(16.dp * verticalRatio))
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp * ratio),
-                verticalArrangement = Arrangement.spacedBy(9.dp * verticalRatio),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                @Composable
-                fun LetterRow(characters: List<String>) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        characters.forEach { character ->
-                            KeyboardKey(character, letterWidth, keyHeight, minOf(ratio, verticalRatio)) {
-                                insert(character)
-                                if (shift) shift = false
+                } else if (onCandidateIndex != null) {
+                    LazyRow(
+                        state = candidateScroll,
+                        modifier = Modifier.fillMaxWidth().height(32.dp * verticalRatio),
+                        contentPadding = PaddingValues(horizontal = 17.dp * ratio),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp * ratio),
+                    ) {
+                        itemsIndexed(suggestions) { index, text ->
+                            val interactions = remember { MutableInteractionSource() }
+                            val pressed by interactions.collectIsPressedAsState()
+                            val hovered by interactions.collectIsHoveredAsState()
+                            val fill = when {
+                                pressed -> Color(0x48FFFFFF)
+                                hovered -> Color(0x24FFFFFF)
+                                index == 0 -> Color(0x1CFFFFFF)
+                                else -> Color(0x10FFFFFF)
+                            }
+                            Box(
+                                Modifier.fillMaxHeight().clip(CircleShape).background(fill)
+                                    .hoverable(interactions)
+                                    .clickable(interactionSource = interactions, indication = null, role = Role.Button) {
+                                        onCandidateIndex(index)
+                                    }
+                                    .visionSpecularBorder(100.dp, interactions)
+                                    .padding(horizontal = 13.dp * ratio),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text,
+                                    color = Color.White,
+                                    fontSize = (13.5f * minOf(ratio, verticalRatio)).sp,
+                                    fontWeight = if (index == 0) FontWeight.Medium else FontWeight.Normal,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 17.dp * ratio),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp * ratio),
+                    ) {
+                        repeat(3) { index ->
+                            val text = suggestions.getOrNull(index)
+                            Box(
+                                Modifier.weight(1f).height(32.dp * verticalRatio).clip(CircleShape)
+                                    .background(Color(0x0DFFFFFF))
+                                    .clickable(enabled = !text.isNullOrEmpty(), role = Role.Button) {
+                                        if (text != null && onSuggestion != null) {
+                                            onSuggestion(text)
+                                        } else if (text != null) {
+                                            val at = value.selection.min
+                                            val before = value.text.substring(0, at)
+                                            val prefix = before.takeLastWhile { !it.isWhitespace() }
+                                            if (value.selection.collapsed && prefix.isNotEmpty() &&
+                                                text.startsWith(prefix, ignoreCase = true)
+                                            ) {
+                                                val updated = value.text.replaceRange(at - prefix.length, at, text)
+                                                onValueChange(TextFieldValue(updated, TextRange(at - prefix.length + text.length)))
+                                            } else {
+                                                val separator = if (prefix.isNotEmpty()) " " else ""
+                                                insert(separator + text)
+                                            }
+                                        }
+                                    }.semantics {
+                                        if (!text.isNullOrEmpty()) contentDescription = text
+                                    }.padding(horizontal = 6.dp * ratio),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (text != null) Text(text, color = Color.White, fontSize = (13 * ratio).sp,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
                 }
-
-                if (bopomofo) {
-                    listOf("1234567890-", "qwertyuiop", "asdfghjkl;", "zxcvbnm,./").forEach { keys ->
-                        LetterRow(keys.map { bopomofoGlyph(it).toString() })
-                    }
-                } else {
-                    if (terraTones) LetterRow(listOf("1", "2", "3", "4", "5"))
-                    LetterRow(rows[0])
-                    LetterRow(rows[1])
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        KeyboardKey(
-                            labels.shift, 56.dp * ratio, keyHeight, ratio,
-                            icon = R.drawable.quest_keyboard_shift, iconWidth = 19.dp, iconHeight = 16.dp,
-                            active = shift,
-                            appearance = KeyAppearance.FUNCTION,
-                        ) {
-                            if (layout != KeyboardLayout.LETTERS) layout = KeyboardLayout.LETTERS
-                            shift = !shift
+                Spacer(Modifier.height(16.dp * verticalRatio))
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp * ratio),
+                    verticalArrangement = Arrangement.spacedBy(9.dp * verticalRatio),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    @Composable
+                    fun KeyRow(characters: List<String>, keyWidth: Dp = letterWidth, raw: Boolean = false) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            characters.forEach { character ->
+                                KeyboardKey(character, keyWidth, keyHeight, minOf(ratio, verticalRatio)) {
+                                    if (raw) insertRaw(character) else insert(character)
+                                    if (shift && autoResetShift) shift = false
+                                }
+                            }
                         }
-                        LetterRow(rows[2])
-                        KeyboardKey(labels.delete, 56.dp * ratio, keyHeight, ratio,
-                            icon = R.drawable.quest_keyboard_delete, iconWidth = 18.dp, iconHeight = 16.dp,
-                            appearance = KeyAppearance.FUNCTION, repeatOnHold = true, onClick = ::delete)
                     }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    KeyboardKey(
-                        if (layout == KeyboardLayout.NUMBERS) labels.letters else labels.numbers,
-                        56.dp * ratio, keyHeight, ratio,
-                        text = if (layout == KeyboardLayout.NUMBERS) "ABC" else "123",
-                        appearance = KeyAppearance.FUNCTION,
-                        active = layout == KeyboardLayout.NUMBERS,
-                    ) {
-                        layout = if (layout == KeyboardLayout.NUMBERS) KeyboardLayout.LETTERS else KeyboardLayout.NUMBERS
-                        shift = false
-                    }
-                    KeyboardKey(labels.emoji, 56.dp * ratio, keyHeight, ratio,
-                        icon = R.drawable.quest_keyboard_emoji, iconWidth = 18.dp, iconHeight = 18.dp,
-                        appearance = KeyAppearance.FUNCTION, active = layout == KeyboardLayout.EMOJI) {
-                        layout = if (layout == KeyboardLayout.EMOJI) KeyboardLayout.LETTERS else KeyboardLayout.EMOJI
-                        shift = false
-                    }
+
                     if (bopomofo) {
-                        KeyboardKey(labels.delete, 56.dp * ratio, keyHeight, ratio,
-                            icon = R.drawable.quest_keyboard_delete, iconWidth = 18.dp, iconHeight = 16.dp,
-                            appearance = KeyAppearance.FUNCTION, repeatOnHold = true, onClick = ::delete)
+                        listOf("1234567890-", "qwertyuiop", "asdfghjkl;", "zxcvbnm,./").forEach { keys ->
+                            KeyRow(keys.map { bopomofoGlyph(it).toString() })
+                        }
+                    } else if (layout == KeyboardLayout.NUMBERS) {
+                        val wideKeyWidth = ((containerWidth - 32.dp * ratio - 56.dp * ratio * 2 - gap * 7) / 6)
+                            .coerceAtLeast(36.dp * ratio)
+                        KeyRow(rows[0], raw = true)
+                        KeyRow(rows[1], raw = true)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            KeyboardKey(
+                                label = stringResource(R.string.quest_keyboard_symbols),
+                                width = 56.dp * ratio,
+                                height = keyHeight,
+                                ratio = ratio,
+                                text = "#+=",
+                                appearance = KeyAppearance.FUNCTION,
+                            ) {
+                                layout = KeyboardLayout.SYMBOLS
+                                shift = false
+                            }
+                            KeyRow(rows[2], keyWidth = wideKeyWidth, raw = true)
+                            KeyboardKey(labels.delete, 56.dp * ratio, keyHeight, ratio,
+                                icon = R.drawable.quest_keyboard_delete, iconWidth = 18.dp, iconHeight = 16.dp,
+                                appearance = KeyAppearance.FUNCTION, repeatOnHold = true, onClick = ::delete)
+                        }
+                    } else {
+                        if (terraTones) KeyRow(listOf("1", "2", "3", "4", "5"))
+                        KeyRow(rows[0])
+                        KeyRow(rows[1])
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            KeyboardKey(
+                                labels.shift, 56.dp * ratio, keyHeight, ratio,
+                                icon = R.drawable.quest_keyboard_shift, iconWidth = 19.dp, iconHeight = 16.dp,
+                                active = shift,
+                                appearance = KeyAppearance.FUNCTION,
+                            ) {
+                                if (layout != KeyboardLayout.LETTERS) layout = KeyboardLayout.LETTERS
+                                shift = !shift
+                            }
+                            KeyRow(rows[2])
+                            KeyboardKey(labels.delete, 56.dp * ratio, keyHeight, ratio,
+                                icon = R.drawable.quest_keyboard_delete, iconWidth = 18.dp, iconHeight = 16.dp,
+                                appearance = KeyAppearance.FUNCTION, repeatOnHold = true, onClick = ::delete)
+                        }
                     }
-                    KeyboardKey(labels.space, (if (bopomofo) 189.dp else 253.dp) * ratio, keyHeight, ratio,
-                        text = if (bopomofo) "${labels.space} · ˉ" else labels.space,
-                        onLongClick = onToggleLanguage, onLongClickLabel = context.getString(R.string.quest_switch_language)) { insert(" ") }
-                    KeyboardKey(labels.enter, 123.dp * ratio, keyHeight, ratio, appearance = KeyAppearance.FUNCTION) {
-                        if (onReturn == null) insert("\n") else onReturn()
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        KeyboardKey(
+                            if (layout == KeyboardLayout.NUMBERS) labels.letters else labels.numbers,
+                            56.dp * ratio, keyHeight, ratio,
+                            text = if (layout == KeyboardLayout.NUMBERS) lettersReturnText else "123",
+                            appearance = KeyAppearance.FUNCTION,
+                            active = false,
+                        ) {
+                            layout = if (layout == KeyboardLayout.NUMBERS) KeyboardLayout.LETTERS else KeyboardLayout.NUMBERS
+                            shift = false
+                        }
+                        KeyboardKey(labels.emoji, 56.dp * ratio, keyHeight, ratio,
+                            icon = R.drawable.quest_keyboard_emoji, iconWidth = 18.dp, iconHeight = 18.dp,
+                            appearance = KeyAppearance.FUNCTION, active = false) {
+                            layout = KeyboardLayout.EMOJI
+                            shift = false
+                        }
+                        if (bopomofo) {
+                            KeyboardKey(labels.delete, 56.dp * ratio, keyHeight, ratio,
+                                icon = R.drawable.quest_keyboard_delete, iconWidth = 18.dp, iconHeight = 16.dp,
+                                appearance = KeyAppearance.FUNCTION, repeatOnHold = true, onClick = ::delete)
+                        }
+                        KeyboardKey(labels.space, (if (bopomofo) 189.dp else 253.dp) * ratio, keyHeight, ratio,
+                            text = if (bopomofo) "${labels.space} · ˉ" else labels.space,
+                            onLongClick = onToggleLanguage, onLongClickLabel = context.getString(R.string.quest_switch_language)) { insert(" ") }
+                        KeyboardKey(labels.enter, 123.dp * ratio, keyHeight, ratio, appearance = KeyAppearance.FUNCTION) {
+                            if (onReturn == null) insert("\n") else onReturn()
+                        }
                     }
                 }
             }
         }
         val shownMenu = menu
-        LaunchedEffect(shownMenu) {
-            if (shownMenu == KeyboardMenu.CLIPBOARD || shownMenu == KeyboardMenu.FEATURES) {
+        LaunchedEffect(shownMenu, clipboardHistoryEnabled) {
+            if (clipboardHistoryEnabled && (shownMenu == KeyboardMenu.CLIPBOARD || shownMenu == KeyboardMenu.FEATURES)) {
                 QuestClipboardHistory.syncFromSystem(context)
             }
         }
@@ -652,13 +802,16 @@ internal fun QuestKeyboardContent(
 
                                 KeyboardFeatureCard(
                                     label = stringResource(R.string.quest_keyboard_clipboard),
-                                    detail = QuestClipboardHistory.items.size.takeIf { it > 0 }?.let { "$it" }
+                                    detail = if (!clipboardHistoryEnabled) "已关闭"
+                                    else QuestClipboardHistory.items.size.takeIf { it > 0 }?.let { "$it" }
                                         ?: stringResource(R.string.quest_keyboard_clipboard_empty).take(5),
-                                    enabled = true,
+                                    enabled = clipboardHistoryEnabled,
                                     modifier = Modifier.weight(1f),
                                     onClick = {
-                                        QuestClipboardHistory.syncFromSystem(context)
-                                        menu = KeyboardMenu.CLIPBOARD
+                                        if (clipboardHistoryEnabled) {
+                                            QuestClipboardHistory.syncFromSystem(context)
+                                            menu = KeyboardMenu.CLIPBOARD
+                                        }
                                     },
                                 ) { KeyboardClipboardGlyph() }
 
@@ -738,6 +891,7 @@ internal fun QuestKeyboardContent(
                                             selected = layout == KeyboardLayout.LETTERS && letterLayout == option,
                                             onClick = {
                                                 letterLayout = option
+                                                onLetterLayoutChange?.invoke(option.name)
                                                 layout = KeyboardLayout.LETTERS
                                                 shift = false
                                                 menu = null
@@ -752,7 +906,11 @@ internal fun QuestKeyboardContent(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                listOf(KeyboardLayout.NUMBERS to labels.numbers, KeyboardLayout.EMOJI to labels.emoji)
+                                listOf(
+                                    KeyboardLayout.NUMBERS to labels.numbers,
+                                    KeyboardLayout.SYMBOLS to stringResource(R.string.quest_keyboard_symbols),
+                                    KeyboardLayout.EMOJI to labels.emoji,
+                                )
                                     .forEach { (option, title) ->
                                         KeyboardGlassPill(
                                             label = title,
@@ -1397,7 +1555,7 @@ private enum class KeyAppearance(val fill: Color) {
 internal val LocalQuestImeHoverFeedback = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
-private fun Modifier.questKeyGesture(
+internal fun Modifier.questKeyGesture(
     interactionSource: MutableInteractionSource,
     enabled: Boolean,
     label: String,

@@ -74,9 +74,9 @@
 ## 核心特性
 
 - **visionOS 风格玻璃材质**：结合 Horizon OS 窗口合成与跨窗口模糊（`configureQuestGlass()`），提供 `VisionGlassSurface`、`VisionGlassButton`、`VisionGlassMaterial` 与高光边框 `Modifier.visionSpecularBorder`。
-- **完整空间控件库**：覆盖侧边栏、导航栏、标签栏、悬浮工具栏、按钮、开关、复选框、滑块、分段控件、下拉菜单、日期/时间选择器、三模式取色器（Grid / Spectrum / Slides）、文本与验证码输入框、进度与加载指示器、Alert / Action Sheet 弹窗。
-- **Horizon OS 独立多窗口规范**：示例程序完整演示了独立 document task 窗口、独立浏览状态保留以及交由 Horizon OS 处理外层圆角与裁剪的最佳实践。
-- **内置 Quest UI Keyboard（系统输入法）**：提供可复用 Compose 键盘 `QuestKeyboard` 与可继承的系统输入法服务 `QuestInputMethodService`，支持英文及基于 Rime + 雾凇拼音的中文输入与离线语音听写。
+- **完整空间控件库**：覆盖侧边栏、导航栏、标签栏（支持收起下沉防遮挡、悬停自动上浮展开）、悬浮工具栏、按钮、开关、复选框、滑块、分段控件、弹性模糊下拉菜单、日期/时间选择器、三模式取色器（Grid / Spectrum / Slides）、文本与验证码输入框、进度与加载指示器、Alert / Action Sheet 弹窗。
+- **Horizon OS 独立多窗口与主屏幕示例**：示例程序完整演示了独立 document task 窗口、单窗口系统背景模糊、独立浏览状态保留，以及带长按抖动编辑、更多操作菜单动画、分页切换动画与文件夹合并/展开动画的空间主屏幕。
+- **内置 Quest UI Keyboard（系统输入法）**：提供可复用 Compose 键盘 `QuestKeyboard` 与可继承的系统输入法服务 `QuestInputMethodService`，支持英文、基于 Rime + 雾凇拼音的中文输入、离线语音听写、表情/颜文字与符号面板、按键音效及最近使用记录。
 - **配套 MCP Server**：内置 `mcp-server/`，支持 AI 编程助手直接查询组件真实签名、设计规范、页面脚手架与代码检查，确保生成 UI 准确还原效果。
 
 ---
@@ -107,11 +107,11 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.Mashiro000.visionos-ui-for-quest:quest-ui:0.1.0")
+    implementation("com.github.Mashiro000.visionos-ui-for-quest:quest-ui:0.2.0")
 }
 ```
 
-> **本地联调方式**：在同仓库中可直接使用 `implementation(project(":quest-ui"))`；跨项目本地引用可运行 `./gradlew :quest-ui:publishToMavenLocal`，再添加 `mavenLocal()` 与 `implementation("com.github.Mashiro000:quest-ui:0.1.0")`。POM 已包含MIT 协议元数据，支持 `AboutLibraries` / `oss-licenses-plugin` 自动收集开源许可。
+> **本地联调方式**：在同仓库中可直接使用 `implementation(project(":quest-ui"))`；跨项目本地引用可运行 `./gradlew :quest-ui:publishToMavenLocal`，再添加 `mavenLocal()` 与 `implementation("com.github.Mashiro000:quest-ui:0.2.0")`。POM 已包含 MIT 协议元数据，支持 `AboutLibraries` / `oss-licenses-plugin` 自动收集开源许可。完整版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ### 2. 在 Activity 中启用玻璃窗口与组件
 
@@ -139,7 +139,9 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-> **Horizon OS 窗口规范**：独立 2D Activity 窗口的外层圆角与裁剪由 Horizon OS 负责。Activity 根视图应铺满边到边并交由系统合成玻璃，圆角与高光边框应作用于内部容器和控件。Alert 与 Action Sheet 的所有按钮（含 Cancel 与 Destructive）统一采用 `12.dp` 圆角。
+> **Horizon OS 窗口规范与单窗口背景模糊**：独立 2D Activity 窗口的外层圆角与裁剪由 Horizon OS 负责。Activity 根视图应铺满边到边并交由系统合成玻璃，圆角与高光边框应作用于内部容器和控件。Alert 与 Action Sheet 的所有按钮（含 Cancel 与 Destructive）统一采用 `12.dp` 圆角。
+>
+> 要启用 Quest 单窗口系统背景模糊，需同时配置三项：① Activity 使用透明主题（`android:windowIsTranslucent="true"`）；② 在 `AndroidManifest.xml` 对应 `<activity>` 中声明 `com.oculus.vrshell.supports_blend_effects=true` 与 `com.oculus.vrshell.supports_panel_shading=true`；③ 在 `onCreate()` 调用 `configureQuestGlass(blurRadiusPx = 80)`。由于系统模糊开启后无法自由动态撤掉，如需运行时提供「关闭模糊」开关，只需在根视图覆盖完全不透明底色（`alpha = 1f`）即可（详见示例中的「窗口背景模糊」页面）。
 
 ---
 
@@ -178,6 +180,10 @@ class MainActivity : ComponentActivity() {
 | `QuestSymbolButton` | Composable | 圆形纯图标按钮（支持多种 `QuestSymbolButtonSize`） |
 | `QuestLinkButton` | Composable | 文本链接按钮 |
 | `QuestDropdownButton` | Composable | 带下拉箭头的菜单触发按钮（支持多种 `QuestDropdownSize`） |
+| `QuestMenuHost` / `QuestDropdownMenu` | Composable | 同窗口弹性展开的实时模糊玻璃下拉菜单（支持锚点自适应、弹簧缩放与滚动条） |
+| `QuestAnchoredMenu` / `QuestMenuSurface` | Composable | 底层锚定玻璃菜单浮层与容器（支持实时 Haze 模糊、物理混合模式高光与柔和阴影） |
+| `QuestMenuRow` / `QuestMenuDivider` | Composable | 玻璃下拉菜单行（图标、副标题、勾选槽、右侧箭头、危险态）与分隔线 |
+| `QuestMenuDepthSubpage` | Composable | 菜单内联二级子页面切换容器（空间纵深缩放 + 光学模糊过渡） |
 | `QuestToggle` | Composable | visionOS 风格开关 |
 | `QuestCheckbox` | Composable | 复选框 |
 | `QuestSlider` | Composable | 空间滑块（支持 `QuestSliderSize`：`Mini` / `Small` / `Regular` / `Large`） |

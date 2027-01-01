@@ -300,18 +300,55 @@ private fun TabExample(l: Language, appearance: Appearance, expanded: Boolean) {
     var selection by rememberSaveable { mutableIntStateOf(1) }
     var action by rememberSaveable { mutableIntStateOf(-1) }
     var spatialRail by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("gallery", android.content.Context.MODE_PRIVATE) }
     Box(Modifier.galleryWindow(appearance)) {
-        ExampleHeader(
-            l("Header", "标题"), Modifier.padding(start = if (spatialRail) 0.dp else InlineRailSpace),
-            leading = {
-                repeat(2) { i -> ExampleCircle(l("Leading action ${i + 1}", "左侧操作 ${i + 1}"),
-                    { action = i }, active = action == i) }
-            },
-            trailing = {
-                repeat(2) { i -> ExampleCircle(l("Trailing action ${i + 1}", "右侧操作 ${i + 1}"),
-                    { action = i + 2 }, active = action == i + 2) }
-            },
-        )
+        Column(Modifier.fillMaxSize().padding(start = if (spatialRail) 0.dp else InlineRailSpace)) {
+            ExampleHeader(
+                l("Header", "标题"),
+                leading = {
+                    repeat(2) { i -> ExampleCircle(l("Leading action ${i + 1}", "左侧操作 ${i + 1}"),
+                        { action = i }, active = action == i) }
+                },
+                trailing = {
+                    repeat(2) { i -> ExampleCircle(l("Trailing action ${i + 1}", "右侧操作 ${i + 1}"),
+                        { action = i + 2 }, active = action == i + 2) }
+                },
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier
+                    .padding(horizontal = 32.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        l("Sink Tab Bar when collapsed", "TabBar 收起时下沉"),
+                        color = ExampleText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        l(
+                            "Sinks behind the main window when collapsed and rises on hover so left-edge buttons stay clickable.",
+                            "开启后收起态位于主窗口下方，指针移过去自动上浮展开；关闭则保持原高度。",
+                        ),
+                        color = ExampleSecondary,
+                        fontSize = 13.sp,
+                    )
+                }
+                QuestToggle(
+                    checked = appearance.tabBarSinkWhenCollapsed,
+                    onCheckedChange = { enabled ->
+                        preferences.edit().putBoolean(TAB_BAR_SINK_WHEN_COLLAPSED, enabled).apply()
+                    },
+                )
+            }
+        }
         ExampleRail(
             l, appearance, expanded, selection, Modifier.align(Alignment.CenterStart),
             onSpatialChanged = { spatialRail = it },
@@ -324,12 +361,20 @@ private fun ExampleRail(
     l: Language, appearance: Appearance, expanded: Boolean, selected: Int, modifier: Modifier,
     onSpatialChanged: (Boolean) -> Unit, select: (Int) -> Unit,
 ) {
-    ExampleAccessory("tab-bar", railPlacement(5, if (expanded) 0.dp else 7.dp), modifier, onSpatialChanged) {
+    var railExpanded by remember(expanded) { mutableStateOf(expanded) }
+    val sunk = appearance.tabBarSinkWhenCollapsed && !railExpanded
+    ExampleAccessory(
+        "tab-bar",
+        railPlacement(5, if (expanded) 0.dp else 7.dp, sunk = sunk),
+        modifier,
+        onSpatialChanged,
+    ) {
         AnimatedExampleRail(
             appearance = appearance,
             labels = List(5) { l("Label", "标签") },
             selected = selected,
             initiallyExpanded = expanded,
+            onExpandedChange = { railExpanded = it },
             select = select,
         ) { ExamplePlaceholder() }
     }
@@ -344,6 +389,7 @@ internal fun AnimatedExampleRail(
     initiallyExpanded: Boolean = false,
     backgroundOpacity: Float? = null,
     shadowElevation: Dp = 12.dp,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
     select: (Int) -> Unit,
     icon: @Composable (Int) -> Unit,
 ) {
@@ -351,6 +397,7 @@ internal fun AnimatedExampleRail(
     val hovered by interactions.collectIsHoveredAsState()
     var focused by remember { mutableStateOf(false) }
     val expanded = initiallyExpanded || hovered || focused
+    LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded) }
     val width by animateDpAsState(
         if (expanded) ExpandedRailWidth else 68.dp,
         spring(dampingRatio = .85f, stiffness = Spring.StiffnessMediumLow), label = "Rail width",

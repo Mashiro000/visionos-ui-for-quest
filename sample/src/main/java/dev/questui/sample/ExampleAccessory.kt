@@ -60,11 +60,19 @@ internal fun ExampleAccessory(
 }
 
 internal fun railPlacement(
-    items: Int, y: Dp, outsideParent: Boolean = true, shadowPadding: Dp = ShadowPadding,
+    items: Int,
+    y: Dp,
+    outsideParent: Boolean = true,
+    shadowPadding: Dp = ShadowPadding,
+    sunk: Boolean = false,
 ): WindowModifier =
     WindowModifier.size(ExpandedRailWidth + shadowPadding * 2, (items * 56 + 12).dp + shadowPadding * 2)
         .anchor(WindowAnchor(parent = WindowEdge.Start, child = WindowEdge.Start))
-        .offset(x = shadowPadding + (if (outsideParent) InlineRailSpace else 0.dp), y = y, z = OffsetStep.Near)
+        .offset(
+            x = shadowPadding + (if (outsideParent) InlineRailSpace else 0.dp),
+            y = y,
+            z = if (sunk) -OffsetStep.Near else OffsetStep.Near,
+        )
 
 internal val ExampleToolbarHeight = 68.dp
 internal val ExampleTooltipHeight = 26.dp
@@ -88,3 +96,8 @@ internal fun toolbarTooltipPlacement(): WindowModifier =
             y = ToolbarCenterY - (ExampleToolbarHeight + ExampleTooltipHeight) / 2,
             z = OffsetStep.Near,
         )
+
+internal fun homeEditDonePlacement(): WindowModifier =
+    WindowModifier.size(164.dp + ShadowPadding * 2, 52.dp + ShadowPadding * 2)
+        .anchor(WindowAnchor(parent = WindowEdge.Top, child = WindowEdge.Bottom))
+        .offset(x = 0.dp, y = (-12).dp, z = OffsetStep.Near)

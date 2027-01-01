@@ -15,6 +15,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DriveFileRenameOutline
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -29,6 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.questui.QuestButton
+import dev.questui.QuestDropdownMenu
+import dev.questui.QuestMenuDepthSubpage
+import dev.questui.QuestMenuDivider
+import dev.questui.QuestMenuRow
 import dev.questui.QuestSelectionItem
 import dev.questui.QuestTheme
 import dev.questui.configureQuestGlass
@@ -62,7 +76,156 @@ class AccessoryMenuWindow : MenuWindow()
 
 @Composable
 internal fun MenusGallery(language: Language, open: (MenuExample) -> Unit) {
+    var popoverOpen by rememberSaveable { mutableStateOf(false) }
+    var inSubmenu by rememberSaveable { mutableStateOf(false) }
+    var selectedTag by rememberSaveable { mutableIntStateOf(0) }
+    var lastMenuAction by rememberSaveable { mutableStateOf("") }
+    val tagNames = listOf(
+        language("Red", "红色"),
+        language("Orange", "橙色"),
+        language("Blue", "蓝色"),
+        language("Green", "绿色"),
+    )
+
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White.copy(alpha = 0.05f))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                language("Animated In-Window Dropdown Menu", "同窗口弹性模糊下拉菜单"),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+            )
+            Text(
+                language(
+                    "Spring-animated glass menu with real-time Haze backdrop blur and depth subpage transition.",
+                    "点击下方按钮弹出带弹簧缩放动画、实时背景模糊与二级子页面切换的下拉菜单。",
+                ),
+                color = Color.White.copy(alpha = 0.62f),
+                fontSize = 13.sp,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Box {
+                    QuestButton(
+                        label = language("Show Dropdown Menu", "展开下拉菜单"),
+                        onClick = {
+                            inSubmenu = false
+                            popoverOpen = !popoverOpen
+                        },
+                        selected = popoverOpen,
+                    )
+                    QuestDropdownMenu(
+                        expanded = popoverOpen,
+                        onDismissRequest = {
+                            popoverOpen = false
+                            inSubmenu = false
+                        },
+                        width = 256.dp,
+                    ) {
+                        QuestMenuDepthSubpage(
+                            inSubpage = inSubmenu,
+                            mainContent = {
+                                QuestMenuRow(
+                                    label = language("Quick Look", "快速查看"),
+                                    leadingIcon = Icons.Rounded.Visibility,
+                                    onClick = {
+                                        lastMenuAction = language("Quick Look", "快速查看")
+                                        popoverOpen = false
+                                    },
+                                )
+                                QuestMenuRow(
+                                    label = language("Copy", "复制"),
+                                    leadingIcon = Icons.Rounded.ContentCopy,
+                                    onClick = {
+                                        lastMenuAction = language("Copy", "复制")
+                                        popoverOpen = false
+                                    },
+                                )
+                                QuestMenuRow(
+                                    label = language("Rename", "重命名"),
+                                    leadingIcon = Icons.Rounded.DriveFileRenameOutline,
+                                    onClick = {
+                                        lastMenuAction = language("Rename", "重命名")
+                                        popoverOpen = false
+                                    },
+                                )
+                                QuestMenuDivider()
+                                QuestMenuRow(
+                                    label = language("Get Info", "显示简介"),
+                                    leadingIcon = Icons.Rounded.Info,
+                                    onClick = {
+                                        lastMenuAction = language("Get Info", "显示简介")
+                                        popoverOpen = false
+                                    },
+                                )
+                                QuestMenuRow(
+                                    label = language("Add to Favorites", "添加到个人收藏"),
+                                    leadingIcon = Icons.Rounded.Star,
+                                    onClick = {
+                                        lastMenuAction = language("Add to Favorites", "添加到个人收藏")
+                                        popoverOpen = false
+                                    },
+                                )
+                                QuestMenuRow(
+                                    label = language("Tags", "标签"),
+                                    subtitle = tagNames[selectedTag],
+                                    leadingIcon = Icons.Rounded.FolderOpen,
+                                    showChevron = true,
+                                    onClick = { inSubmenu = true },
+                                )
+                                QuestMenuDivider()
+                                QuestMenuRow(
+                                    label = language("Move to Trash", "移到最近删除"),
+                                    leadingIcon = Icons.Rounded.DeleteOutline,
+                                    destructive = true,
+                                    onClick = {
+                                        lastMenuAction = language("Move to Trash", "移到最近删除")
+                                        popoverOpen = false
+                                    },
+                                )
+                            },
+                            subpageContent = {
+                                QuestMenuRow(
+                                    label = language("Tags", "标签"),
+                                    leadingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                                    onClick = { inSubmenu = false },
+                                )
+                                QuestMenuDivider()
+                                tagNames.forEachIndexed { idx, tag ->
+                                    QuestMenuRow(
+                                        label = tag,
+                                        checkmarkSlot = true,
+                                        checked = selectedTag == idx,
+                                        onClick = {
+                                            selectedTag = idx
+                                            lastMenuAction = "${language("Tag", "标签")}: $tag"
+                                            popoverOpen = false
+                                            inSubmenu = false
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
+                if (lastMenuAction.isNotEmpty()) {
+                    Text(
+                        language("Selected: $lastMenuAction", "已选择：$lastMenuAction"),
+                        color = Color.White.copy(alpha = 0.65f),
+                        fontSize = 13.sp,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
         MenuExample.entries.forEach { item ->
             dev.questui.QuestTableRow(language(item.label), onClick = { open(item) })
         }

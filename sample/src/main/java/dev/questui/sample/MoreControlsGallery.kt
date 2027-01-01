@@ -7,6 +7,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DriveFileRenameOutline
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -237,14 +247,24 @@ internal fun PageControlsGallery(l: Language) = RightPanelGallery {
 
 @Composable
 internal fun DropdownButtonsGallery(l: Language) = RightPanelGallery {
-    val options = listOf(l("Label", "标签"), l("Favorites", "收藏"), l("Recent", "最近"))
+    val options = listOf(l("Label", "标签"), l("Favorites", "收藏"), l("Recent", "最近"), l("Downloads", "下载"))
+    val sortOptions = listOf(l("Name", "名称"), l("Date Modified", "修改日期"), l("Size", "大小"), l("Kind", "种类"))
     var regularIndex by rememberSaveable { mutableIntStateOf(0) }
     var regularOpen by rememberSaveable { mutableStateOf(false) }
+    var regularInSubmenu by rememberSaveable { mutableStateOf(false) }
+    var selectedSort by rememberSaveable { mutableIntStateOf(0) }
     var smallIndex by rememberSaveable { mutableIntStateOf(0) }
     var smallOpen by rememberSaveable { mutableStateOf(false) }
+    var lastAction by rememberSaveable { mutableStateOf("") }
 
     GalleryCard(Modifier.fillMaxWidth()) {
         SectionCaption(l("Interactive", "交互预览"))
+        StateLabel(
+            l(
+                "Click a button to preview the spring-animated frosted glass dropdown menu with inline subpage.",
+                "点击按钮体验弹性展开的实时模糊玻璃下拉菜单（含二级子菜单纵深切换动画）。",
+            ),
+        )
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -252,28 +272,123 @@ internal fun DropdownButtonsGallery(l: Language) = RightPanelGallery {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StateLabel(l("Regular (44 dp)", "标准 (44 dp)"))
-                QuestDropdownButton(
-                    label = options[regularIndex],
-                    onClick = {
-                        regularOpen = !regularOpen
-                        if (!regularOpen) regularIndex = (regularIndex + 1) % options.size
-                    },
-                    size = QuestDropdownSize.Regular,
-                    selected = regularOpen,
-                )
+                Box {
+                    QuestDropdownButton(
+                        label = options[regularIndex],
+                        onClick = {
+                            regularInSubmenu = false
+                            regularOpen = !regularOpen
+                        },
+                        size = QuestDropdownSize.Regular,
+                        selected = regularOpen,
+                    )
+                    QuestDropdownMenu(
+                        expanded = regularOpen,
+                        onDismissRequest = {
+                            regularOpen = false
+                            regularInSubmenu = false
+                        },
+                        width = 256.dp,
+                    ) {
+                        QuestMenuDepthSubpage(
+                            inSubpage = regularInSubmenu,
+                            mainContent = {
+                                options.forEachIndexed { index, option ->
+                                    QuestMenuRow(
+                                        label = option,
+                                        checkmarkSlot = true,
+                                        checked = regularIndex == index,
+                                        onClick = {
+                                            regularIndex = index
+                                            lastAction = option
+                                            regularOpen = false
+                                        },
+                                    )
+                                }
+                                QuestMenuDivider()
+                                QuestMenuRow(
+                                    label = l("Sort By", "排序方式"),
+                                    subtitle = sortOptions[selectedSort],
+                                    leadingIcon = Icons.Rounded.Tune,
+                                    showChevron = true,
+                                    onClick = { regularInSubmenu = true },
+                                )
+                                QuestMenuRow(
+                                    label = l("Get Info", "显示简介"),
+                                    leadingIcon = Icons.Rounded.Info,
+                                    onClick = {
+                                        lastAction = l("Get Info", "显示简介")
+                                        regularOpen = false
+                                    },
+                                )
+                                QuestMenuDivider()
+                                QuestMenuRow(
+                                    label = l("Move to Trash", "移到最近删除"),
+                                    leadingIcon = Icons.Rounded.DeleteOutline,
+                                    destructive = true,
+                                    onClick = {
+                                        lastAction = l("Move to Trash", "移到最近删除")
+                                        regularOpen = false
+                                    },
+                                )
+                            },
+                            subpageContent = {
+                                QuestMenuRow(
+                                    label = l("Sort By", "排序方式"),
+                                    leadingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                                    onClick = { regularInSubmenu = false },
+                                )
+                                QuestMenuDivider()
+                                sortOptions.forEachIndexed { index, sortLabel ->
+                                    QuestMenuRow(
+                                        label = sortLabel,
+                                        checkmarkSlot = true,
+                                        checked = selectedSort == index,
+                                        onClick = {
+                                            selectedSort = index
+                                            lastAction = "${l("Sort", "排序")}: $sortLabel"
+                                            regularOpen = false
+                                            regularInSubmenu = false
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StateLabel(l("Small (32 dp)", "小号 (32 dp)"))
-                QuestDropdownButton(
-                    label = options[smallIndex],
-                    onClick = {
-                        smallOpen = !smallOpen
-                        if (!smallOpen) smallIndex = (smallIndex + 1) % options.size
-                    },
-                    size = QuestDropdownSize.Small,
-                    selected = smallOpen,
-                )
+                Box {
+                    QuestDropdownButton(
+                        label = options[smallIndex],
+                        onClick = { smallOpen = !smallOpen },
+                        size = QuestDropdownSize.Small,
+                        selected = smallOpen,
+                    )
+                    QuestDropdownMenu(
+                        expanded = smallOpen,
+                        onDismissRequest = { smallOpen = false },
+                        width = 228.dp,
+                    ) {
+                        options.forEachIndexed { index, option ->
+                            QuestMenuRow(
+                                label = option,
+                                checkmarkSlot = true,
+                                checked = smallIndex == index,
+                                onClick = {
+                                    smallIndex = index
+                                    lastAction = option
+                                    smallOpen = false
+                                },
+                            )
+                        }
+                    }
+                }
             }
+        }
+        if (lastAction.isNotEmpty()) {
+            StateLabel(l("Last action: $lastAction", "最近操作：$lastAction"))
         }
     }
 

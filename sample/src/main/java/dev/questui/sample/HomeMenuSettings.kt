@@ -1,14 +1,35 @@
 package dev.questui.sample
 
+import android.app.AppOpsManager
+import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Process
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import java.util.concurrent.TimeUnit
+
+internal const val HomeUsageWindowDays = 30
+
+internal enum class HomeIconOrder(val en: String, val zh: String) {
+    MANUAL("Manual", "手动排列"),
+    NAME_ASCENDING("Name (A–Z)", "名称升序"),
+    NAME_DESCENDING("Name (Z–A)", "名称降序"),
+    FOLDERS_FIRST("Folders first", "文件夹优先"),
+    USAGE("By usage", "使用情况"),
+}
 
 internal enum class HomeMenuOption(val key: String, val default: Int, val range: IntRange) {
+    ICON_ORDER("home_icon_order", 0, HomeIconOrder.entries.indices),
+    SHOW_DROP_GUIDES("home_show_drop_guides", 0, 0..1),
+    LOCK_LAYOUT("home_lock_layout", 0, 0..1),
+    FOLDER_DRAG_MARGIN("home_folder_drag_margin_dp", 48, 24..96),
+    DRAG_REBOUND("home_drag_rebound_percent", 55, 0..100),
     SYSTEM_APPS("show_system_apps", 0, 0..1),
     QUICK_TUNING("show_quick_debug", 0, 0..1),
     RAIL_OPACITY("home_rail_opacity_percent", 100, 0..100),
@@ -34,7 +55,6 @@ internal enum class HomeMenuOption(val key: String, val default: Int, val range:
         toggle -> if (preferences.getBoolean(key, default != 0)) 1 else 0
         this == BLUR -> preferences.getFloat(key, default.toFloat()).toInt().coerceIn(range)
         this == PAGE_OVERLAP && !preferences.contains(key) -> {
-            // Migrate the former maximum to the requested new default.
             val saved = preferences.getInt("page_overlap_percent", default)
             if (saved == 115) default else saved.coerceIn(range)
         }
@@ -83,3 +103,34 @@ internal fun rememberHomeMenuSettings(): HomeMenuSettings {
     }
     return settings
 }
+
+internal fun hasUsageStatsAccess(context: Context): Boolean = runCatching {
+    val appOps = context.getSystemService(AppOpsManager::class.java) ?: return false
+    @Suppress("DEPRECATION")
+    val mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+    mode == AppOpsManager.MODE_ALLOWED
+}.getOrDefault(false)
+
+internal fun openUsageAccessSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+}
+
+internal fun queryUsageDurationByPackage(context: Context, days: Int = HomeUsageWindowDays): Map<String, Long> =
+    runCatching {
+        if (!hasUsageStatsAccess(context)) return emptyMap()
+        val manager = context.getSystemService(UsageStatsManager::class.java) ?: return emptyMap()
+        val end = System.currentTimeMillis()
+        val start = end - TimeUnit.DAYS.toMillis(days.toLong())
+        val stats = manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end).orEmpty()
+        val totals = HashMap<String, Long>()
+        for (item in stats) {
+            val pkg = item.packageName ?: continue
+            val ms = item.totalTimeInForeground
+            if (ms > 0L) totals[pkg] = (totals[pkg] ?: 0L) + ms
+        }
+        totals
+    }.getOrDefault(emptyMap())

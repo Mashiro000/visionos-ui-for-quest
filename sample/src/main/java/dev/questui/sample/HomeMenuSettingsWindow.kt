@@ -35,7 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.questui.QuestDropdownMenu
 import dev.questui.QuestInsetTable
+import dev.questui.QuestMenuGlassStyle
+import dev.questui.QuestMenuHost
+import dev.questui.QuestMenuRow
 import dev.questui.QuestPromptAction
 import dev.questui.QuestPromptRole
 import dev.questui.QuestScrollIndicator
@@ -54,11 +59,16 @@ class HomeMenuSettingsWindow : ComponentActivity() {
         configureQuestGlass()
         val galleryPreferences = getSharedPreferences("gallery", MODE_PRIVATE)
         setContent {
+            val appearance = rememberAppearance(galleryPreferences)
             QuestTheme {
-                HomeMenuSettingsContent(
-                    rememberAppLanguage(galleryPreferences), rememberAppearance(galleryPreferences),
-                    rememberHomeMenuSettings(), ::finishAndRemoveTask,
-                )
+                QuestMenuHost(glassStyle = QuestMenuGlassStyle(baseColor = appearance.tint)) {
+                    HomeMenuSettingsContent(
+                        rememberAppLanguage(galleryPreferences),
+                        appearance,
+                        rememberHomeMenuSettings(),
+                        ::finishAndRemoveTask,
+                    )
+                }
             }
         }
     }
@@ -86,7 +96,6 @@ private fun HomeMenuSettingsContent(
         val tableInset = ((maxWidth - sidebarWidth) * .06f).coerceIn(16.dp, 40.dp)
 
         Row(Modifier.fillMaxSize()) {
-            // Left Sidebar matching Panel.SIDEBAR_TABLE ("侧栏与表格")
             Column(
                 Modifier
                     .width(sidebarWidth)
@@ -119,7 +128,6 @@ private fun HomeMenuSettingsContent(
                 Spacer(Modifier.height(16.dp))
             }
 
-            // Right Table Pane matching Panel.SIDEBAR_TABLE ("侧栏与表格")
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Box(Modifier.fillMaxWidth().height(84.dp).padding(horizontal = tableInset)) {
                     Text(
@@ -172,6 +180,21 @@ private fun HomeMenuSettingsContent(
                                 }
                             }
                             HomeSettingsCategory.LAYOUT -> {
+                                HomeSettingsSection(l("Desktop organization", "桌面整理")) {
+                                    HomeIconOrderSetting(l, settings)
+                                    TableRowDivider()
+                                    HomeSettingsSwitch(l("Lock desktop and folders", "锁定桌面和文件夹"), LOCK_LAYOUT, settings, resetLabel)
+                                }
+                                HomeSettingsSection(l("Spatial dragging", "空间拖拽")) {
+                                    HomeSettingsSwitch(
+                                        l("Show drop guides while editing", "编辑时显示圆形落位提示"),
+                                        SHOW_DROP_GUIDES, settings, resetLabel,
+                                    )
+                                    TableRowDivider()
+                                    HomeSettingsSlider(l("Drop rebound", "归位回弹强度"), DRAG_REBOUND, settings, resetLabel)
+                                    TableRowDivider()
+                                    HomeSettingsSlider(l("Folder exit margin", "拖出文件夹的缓冲距离"), FOLDER_DRAG_MARGIN, settings, resetLabel, " dp")
+                                }
                                 HomeSettingsSection(l("Grid spacing", "网格间距")) {
                                     HomeSettingsSlider(l("Horizontal icon spacing", "图标左右间距"), COLUMN_SPACING, settings, resetLabel)
                                     TableRowDivider()
@@ -295,6 +318,60 @@ private fun HomeMenuSettingsContent(
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
+    }
+}
+
+@Composable
+private fun HomeIconOrderSetting(l: Language, settings: HomeMenuSettings) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = HomeIconOrder.entries[settings[ICON_ORDER]]
+    val context = LocalContext.current
+    var usageAccess by remember(context) { mutableStateOf(hasUsageStatsAccess(context)) }
+    LifecycleResumeEffect(context) {
+        usageAccess = hasUsageStatsAccess(context)
+        onPauseOrDispose {}
+    }
+
+    QuestTableRow(
+        label = l("Icon order", "图标排序"),
+        onClick = { expanded = true },
+        trailing = {
+            Box {
+                Text(
+                    l(selected.en, selected.zh),
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+                QuestDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    HomeIconOrder.entries.forEach { order ->
+                        QuestMenuRow(
+                            label = l(order.en, order.zh),
+                            checkmarkSlot = true,
+                            checked = order == selected,
+                            onClick = {
+                                settings[ICON_ORDER] = order.ordinal
+                                settings.save(ICON_ORDER)
+                                expanded = false
+                            },
+                        )
+                    }
+                }
+            }
+        },
+    )
+    if (selected == HomeIconOrder.USAGE) {
+        TableRowDivider()
+        if (usageAccess) {
+            QuestTableRow(l("Foreground use in the last $HomeUsageWindowDays days", "按最近 ${HomeUsageWindowDays} 天的前台使用时长排序"))
+        } else {
+            HomeSettingsActionRow(
+                l("Usage access required", "需要使用情况访问权限"),
+                l("Grant access", "前往授权"),
+                Color.White,
+            ) { openUsageAccessSettings(context) }
+        }
     }
 }
 

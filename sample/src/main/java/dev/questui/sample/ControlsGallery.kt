@@ -49,7 +49,38 @@ internal fun ToggleGallery(l: Language) = ComponentGallery {
 }
 
 @Composable
-internal fun TabGallery(l: Language) = ComponentGallery {
+internal fun TabGallery(
+    l: Language,
+    appearance: Appearance? = null,
+    preferences: android.content.SharedPreferences? = null,
+) = ComponentGallery {
+    if (appearance != null && preferences != null) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(l("Sink Tab Bar when collapsed", "TabBar 收起时下沉"))
+                Text(
+                    l(
+                        "When enabled, collapsed spatial Tab Bar sits behind the main window and rises on hover.",
+                        "开启后收起态下沉在主窗口下方，手势悬停时自动上浮展开；关闭则保持原高度。",
+                    ),
+                    color = Color.White.copy(alpha = 0.62f),
+                    fontSize = 13.sp,
+                )
+            }
+            QuestToggle(
+                checked = appearance.tabBarSinkWhenCollapsed,
+                onCheckedChange = { enabled ->
+                    preferences.edit().putBoolean(TAB_BAR_SINK_WHEN_COLLAPSED, enabled).apply()
+                },
+            )
+        }
+    }
     for (count in 2..7) {
         Text(l("$count tabs", "$count 个标签"))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {

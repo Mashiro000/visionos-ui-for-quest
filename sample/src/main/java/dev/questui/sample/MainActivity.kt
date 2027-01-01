@@ -55,6 +55,7 @@ internal enum class Panel(val title: Copy) {
 
 private enum class GallerySection(val label: Copy, val icon: ImageVector) {
     EXAMPLES(Copy("Examples", "示例"), Icons.Outlined.Dashboard),
+    WINDOW_BLUR(Copy("Window Blur", "窗口背景模糊"), Icons.Outlined.BlurOn),
     ACTION_SHEETS_ALERTS(Copy("Action Sheets and Alerts", "操作表单与提醒"), Icons.Outlined.Notifications),
     ACTIVITY_VIEWS(Copy("Activity Views", "活动视图"), Icons.Outlined.Share),
     COLOR_PICKER(Copy("Color Picker", "颜色选择器"), Icons.Outlined.Palette),
@@ -159,6 +160,7 @@ private fun Gallery(
     var savedSection by rememberSaveable { mutableStateOf(GallerySection.EXAMPLES) }
     val section = if (savedSection == GallerySection.PICKERS) GallerySection.EXAMPLES else savedSection
     BackHandler(enabled = section != GallerySection.EXAMPLES) { savedSection = GallerySection.EXAMPLES }
+    QuestMenuHost(glassStyle = QuestMenuGlassStyle(baseColor = appearance.tint)) {
     BoxWithConstraints(Modifier.galleryWindow(appearance)) {
         val compact = maxWidth < 620.dp
         val sidebarWidth = (maxWidth / 4).coerceIn(130.dp, 320.dp)
@@ -207,6 +209,7 @@ private fun Gallery(
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = tableInset)) {
                     when (section) {
                         GallerySection.SETTINGS -> AppearanceSettings(language, appearance, preferences)
+                        GallerySection.WINDOW_BLUR -> WindowBlurGallery(language, appearance, preferences)
                         GallerySection.ACTION_SHEETS_ALERTS -> ActionSheetsAndAlertsGallery(language, openPrompt)
                         GallerySection.ACTIVITY_VIEWS -> ActivityViewsGallery(language, openActivityView)
                         GallerySection.COLOR_PICKER -> LazyVerticalGrid(
@@ -233,7 +236,7 @@ private fun Gallery(
                         GallerySection.PROGRESS_INDICATORS -> ProgressIndicatorGallery(language)
                         GallerySection.SCROLL_INDICATOR -> ScrollIndicatorGallery(language)
                         GallerySection.TOGGLES -> ToggleGallery(language)
-                        GallerySection.TAB_BAR -> TabGallery(language)
+                        GallerySection.TAB_BAR -> TabGallery(language, appearance, preferences)
                         GallerySection.LISTS -> ListsGallery(language)
                         GallerySection.MENUS -> MenusGallery(language, openMenu)
                         GallerySection.NAVIGATION_BARS -> NavigationBarsGallery(language)
@@ -269,5 +272,6 @@ private fun Gallery(
                 }
             }
         }
+    }
     }
 }

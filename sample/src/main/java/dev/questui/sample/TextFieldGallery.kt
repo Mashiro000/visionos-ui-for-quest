@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.questui.QuestSearchField
 import dev.questui.QuestTextField
 import dev.questui.QuestTextFieldShape
 
@@ -75,6 +76,34 @@ internal fun TextFieldGallery(language: Language) {
                                 visualTransformation = if (kind == 2) PasswordVisualTransformation() else VisualTransformation.None)
                         }
                     }
+                }
+            }
+        }
+        Text(language("Search Field (Pill · No Voice)", "搜索框（胶囊形 · 无语音）"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(26.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            repeat(4) { index ->
+                var value by rememberSaveable {
+                    mutableStateOf(if (index == 2) language("Text", "文本") else "")
+                }
+                val state = when (index) {
+                    0 -> language("Idle", "默认")
+                    1 -> language("Hover", "悬停")
+                    2 -> language("Filled", "已填写")
+                    else -> language("Disabled", "禁用")
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(state)
+                    QuestSearchField(
+                        value = value,
+                        onValueChange = { value = it },
+                        label = "${language("Search", "搜索")} · $state",
+                        placeholder = language("Search", "搜索"),
+                        shape = QuestTextFieldShape.Pill,
+                        enabled = index != 3,
+                        previewHover = index == 1,
+                        clearContentDescription = language("Clear", "清除"),
+                    )
                 }
             }
         }
